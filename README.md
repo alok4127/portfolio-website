@@ -17,7 +17,7 @@ Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` in
 | [PortfolioIQ](assets/demos/portfolioiq.webm) | Historical teaching data, holdings, benchmark performance, risk and allocation. |
 | [Notes](assets/demos/notes.webm) | React draft entry only. MongoDB persistence is outside the clip. |
 | [Student Registration](assets/demos/registration.webm) | Swing form entry and clearing, without a MySQL submission. |
-| [Calculator](assets/demos/calculator.webm) | Chained arithmetic in the Java Swing interface. |
+| [Forma Calculator](demos/forma/) | Interactive browser companion to the Java Swing scientific calculator. |
 
 The browser recordings use local app builds. The Swing clips capture the running components directly. The matching WebP files in assets/demos are still captures. No production accounts or private ledgers are used.
 
