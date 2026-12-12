@@ -1,6 +1,6 @@
 # Alok Ramteke — portfolio
 
-[Portfolio](https://alok4127.github.io/portfolio-website/) · [Résumé](assets/resume/AlokRamteke_Resume.pdf)
+[Portfolio](https://alokramtekeportfolio.vercel.app/) · [Résumé](assets/resume/AlokRamteke_Resume.pdf)
 
 A static portfolio built with HTML, CSS and JavaScript. The work section pairs each project with a silent screen recording, a full-size screenshot, source code and a short engineering note.
 
