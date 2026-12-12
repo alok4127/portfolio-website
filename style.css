@@ -78,8 +78,19 @@ details p{margin:10px 0;font-size:15px}
 .archive .actions{margin-top:10px}
 #projects{padding-bottom:34px}
 .split article+article{margin-top:32px;padding-top:32px;border-top:1px solid var(--rule)}
-#about .lead{margin-bottom:18px}
-#about h3{margin-top:36px}
+#about .lead{margin:22px 0 16px;font-size:clamp(21px,2vw,26px)}
+#about h3{margin:0 0 20px}
+#about dl{row-gap:0}
+#about dt,#about dd{padding:10px 0;border-top:1px solid var(--rule)}
+#about details{margin-top:0}
+@media(min-width:781px){
+  #about{grid-template-columns:41% 1fr;column-gap:7%}
+  #about h3{margin-top:10px}
+}
+@media(max-width:780px){
+  #about dt{padding-bottom:0}
+  #about dd{border-top:0;padding-top:4px}
+}
 dl{display:grid;grid-template-columns:130px 1fr;row-gap:12px}
 dt{align-self:baseline;color:var(--muted)}
 #contact h2{margin-bottom:20px}
