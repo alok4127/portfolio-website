@@ -2,7 +2,7 @@
 
 [Portfolio](https://alokramtekeportfolio.vercel.app/) · [Résumé](assets/resume/AlokRamteke_Resume.pdf)
 
-A static portfolio built with HTML, CSS and JavaScript. The work section pairs each project with a silent screen recording, a full-size screenshot, source code and a short engineering note.
+A static portfolio built with HTML, CSS and JavaScript. The work section features three selected engineering projects, with recordings, screenshots and source code. Supporting projects include interactive browser demos.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` in
 | [SentinelIQ](assets/demos/sentineliq.webm) | A local incident drill using simulated service events, with the event stream, services and incidents. |
 | [FraudGuard](assets/demos/fraudguard.webm) | A synthetic payment scenario, rule-by-rule score and linked case. |
 | [PortfolioIQ](assets/demos/portfolioiq.webm) | Historical teaching data, holdings, benchmark performance, risk and allocation. |
-| [Notes](assets/demos/notes.webm) | React draft entry only. MongoDB persistence is outside the clip. |
+| [Margin live demo](demos/margin/) | Interactive sample notebook, with edits saved locally in the visitor's browser. The full-stack source is available in the notes-management-system repository. |
 | [Student Registration](assets/demos/registration.webm) | Swing form entry and clearing, without a MySQL submission. |
 | [Forma Calculator](demos/forma/) | Interactive browser companion to the Java Swing scientific calculator. |
 
