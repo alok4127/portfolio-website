@@ -1,6 +1,6 @@
 # Alok Ramteke — portfolio
 
-[Portfolio](https://alokramtekeportfolio.vercel.app/) · [Résumé](assets/resume/AlokRamteke_Resume.pdf)
+[Portfolio](https://alokramtekeportfolio.vercel.app/) · [Résumé](assets/resume/Alok-Ramteke-Resume-2026-12.pdf)
 
 A static portfolio built with HTML, CSS and JavaScript. The work section features three selected engineering projects, with recordings, screenshots and source code. Supporting projects include interactive browser demos.
 
@@ -26,4 +26,4 @@ The browser recordings use local app builds. The Swing clips capture the running
 - Edit project copy and links in index.html. Keep the case study captions aligned with the recorded data source.
 - Videos are loaded on demand. Use matching WebM and WebP filenames for new captures.
 - Check keyboard navigation, both colour themes, screenshot enlargement and video playback before publishing.
-- Keep the résumé PDF at assets/resume/AlokRamteke_Resume.pdf so existing links continue to work.
+- Keep the résumé PDF at assets/resume/Alok-Ramteke-Resume-2026-12.pdf so existing links continue to work.
