@@ -158,3 +158,45 @@ body:has(dialog[open]){overflow:hidden}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* Portrait print and project contact sheets */
+header{background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(16px)}
+nav a[aria-current]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}
+.hero{position:relative;isolation:isolate}
+.hero::before{
+  content:"";position:absolute;inset:0 0 0 40%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 72% 49%,color-mix(in srgb,var(--red) 15%,transparent),transparent 67%);
+}
+.hero .primary,.watch{border-radius:7px;box-shadow:inset 0 1px 0 #fff3,0 5px 16px #76140721}
+.primary span{display:inline-block;font-size:17px;line-height:1;transition:transform .24s cubic-bezier(.25,.46,.45,.94)}
+.primary:is(:hover,:focus-visible) span{transform:translateY(3px)}
+.portrait-print{position:relative;isolation:isolate}
+.portrait-print img{border-radius:48% 48% 3px 3px / 38% 38% 3px 3px;outline:1px solid #ffffff30;outline-offset:-1px}
+.portrait-print::before{
+  content:"";position:absolute;inset:-11px 10px 11px -11px;z-index:-1;
+  border:1px solid var(--red);border-radius:48% 48% 3px 3px / 38% 38% 3px 3px;
+}
+.portrait-print::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  border-radius:48% 48% 3px 3px / 38% 38% 3px 3px;
+  background:radial-gradient(circle 150px at var(--spot-x,50%) var(--spot-y,50%),#fff6db29,transparent);
+}
+.portrait-print.lit::after{opacity:1}
+.rosette{position:absolute;z-index:1;top:0;right:0;width:25%;color:var(--red);pointer-events:none}
+.portrait figcaption{font-size:clamp(10px,.85vw,12px);padding-top:14px}
+.portrait span:before{background:#44ab83;box-shadow:0 0 0 4px #44ab831c;margin-right:10px}
+.screen{background:var(--surface);border-radius:10px;padding:clamp(8px,1.1vw,16px);transition:border-color .24s,box-shadow .24s}
+.screen img{border-radius:5px;box-shadow:0 3px 15px #0002}
+.screen:is(:hover,:focus-visible){border-color:var(--red);box-shadow:0 12px 30px #0001}
+.project .stack{line-height:1.9}
+.project details[open]{border-color:var(--red)}
+@media(max-width:780px){
+  .hero::before{inset:50% 0 0}
+  .portrait{justify-self:center;width:min(94%,340px);margin-top:12px}
+  .portrait figcaption{flex-wrap:wrap;gap:8px}
+}
+@media(max-width:480px){
+  .hero .lead{font-size:21px}
+  .hero h1{font-size:clamp(58px,16.8vw,78px);line-height:.94}
+}
+@media(prefers-reduced-motion:reduce){.screen:hover img,.primary:hover span{transform:none}}

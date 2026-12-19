@@ -15,6 +15,8 @@
   <script>try { if(localStorage.getItem('portfolio-theme')==='light') document.documentElement.dataset.theme='light' } catch {}</script>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="assets/vendor/animejs-5.1.0/anime.umd.min.js" defer></script>
+  <script src="motion.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -39,7 +41,13 @@
       <div class="social"><a href="https://github.com/alok4127">GitHub ↗</a><a href="https://www.linkedin.com/in/alok-ramteke-921401345/">LinkedIn ↗</a><a href="mailto:alokramteke.work@gmail.com">Email ↗</a></div>
     </div>
     <figure class="portrait">
-      <img src="assets/profile/profile.jpg" width="700" height="874" alt="Alok Ramteke" fetchpriority="high">
+      <div class="portrait-print">
+        <svg class="rosette" viewBox="-60 -60 120 120" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <defs><ellipse id="petal" rx="13" ry="55"/></defs>
+          <use href="#petal" transform="rotate(0)"/> <use href="#petal" transform="rotate(15)"/> <use href="#petal" transform="rotate(30)"/> <use href="#petal" transform="rotate(45)"/> <use href="#petal" transform="rotate(60)"/> <use href="#petal" transform="rotate(75)"/> <use href="#petal" transform="rotate(90)"/> <use href="#petal" transform="rotate(105)"/> <use href="#petal" transform="rotate(120)"/> <use href="#petal" transform="rotate(135)"/> <use href="#petal" transform="rotate(150)"/> <use href="#petal" transform="rotate(165)"/>
+        </svg>
+        <img src="assets/profile/profile.jpg" width="700" height="874" alt="Alok Ramteke" fetchpriority="high">
+      </div>
       <figcaption>Chennai, India <span>Open to internships</span></figcaption>
     </figure>
   </section>
