@@ -200,3 +200,76 @@ nav a[aria-current]{text-decoration:underline;text-underline-offset:7px;text-dec
   .hero h1{font-size:clamp(58px,16.8vw,78px);line-height:.94}
 }
 @media(prefers-reduced-motion:reduce){.screen:hover img,.primary:hover span{transform:none}}
+
+/* Editorial index and split screen comparisons */
+header::after {content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--red);transform-origin:left;transform:scaleX(var(--read,0))}
+.work-index,.work-index .index-toggle span{display:none}
+@media(min-width:1280px) {
+  .work-index.in-work:not([hidden]){position:fixed;display:block;left:12px;top:40vh;z-index:2;background:var(--paper);color:var(--ink);border-left:1px solid var(--rule)}
+  .work-index :is(button,a){display:flex;align-items:center;justify-content:center;width:42px;height:40px;font:600 13px Consolas,monospace}
+  .work-index a[aria-current]{box-shadow:inset 2px 0 var(--red);color:var(--red);background:var(--surface)}
+  .work-index .index-toggle{background:var(--surface);border-radius:6px}
+  .work-index.compact svg{transform:rotate(180deg)}
+  .work-index.compact #chapter-links,.work-index a span{display:none}
+}
+@media(min-width:1500px) {
+  .work-index:not(.compact) a{width:145px;padding-left:11px;justify-content:flex-start;gap:12px}
+  .work-index a span{display:inline;font:600 14px system-ui}
+}
+.compare-frame .screen{position:relative;display:block;padding:0}
+.compare-frame .screen img{display:block;width:100%;height:auto;margin:0;transform:none;box-shadow:none;border-radius:0}
+.compare-dark{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split,100%))}
+.compare-frame.comparing .screen::after{content:'';position:absolute;left:var(--split);width:2px;top:0;bottom:0;background:var(--red)}
+.compare-tools:not([hidden]){display:flex;align-items:center;gap:14px;padding:9px 0 3px}
+.compare-tools button{color:var(--ink);min-height:40px;font:600 14px system-ui}
+.compare-tools button:hover{color:var(--red)}
+.compare-tools input{padding:0;margin:0;height:34px;accent-color:var(--red);cursor:ew-resize}
+@media(prefers-reduced-motion:no-preference) {
+  .work-index.in-work {animation:arrive .25s ease-out}
+  .work-index svg {transition:transform .2s ease}
+  .project-copy details[open]>:not(summary){animation:arrive .24s ease-out}
+}
+
+.compare-frame {position:relative}
+.compare-grip{display:none}
+.comparing .compare-grip {position:absolute;left:clamp(19px,var(--split),calc(100% - 19px));top:50%;transform:translate(-50%,-50%);
+display:grid;place-content:center;width:38px;height:38px;border-radius:50%;cursor:ew-resize;touch-action:none;user-select:none;
+background:var(--ink);color:var(--paper);font-size:22px;line-height:1;box-shadow:0 1px 7px #0002;border:2px solid var(--paper)}
+.comparing .compare-grip:active {outline:3px solid var(--red)}
+@media(prefers-reduced-motion:no-preference) {
+ .compare-grip {transition:scale .15s}
+ .compare-grip:hover {scale:1.05}
+ .work-index a{transition:background-color .2s,color .2s}
+}
+@media(max-width:780px){.compare-tools input{width:0;flex:1;min-width:0}.project figure{min-width:0}}
+
+
+.compare-tools .sweep{min-width:57px;color:var(--red);border-left:1px solid var(--rule);padding-left:11px}
+@media(max-width:1279px){
+ /* Keep the index in document flow on small screens so it never covers a demo control. */
+ .work-index:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule)}
+ .work-index .index-toggle{display:flex;align-items:center;gap:6px;width:auto;padding:0 6px}
+ .work-index .index-toggle span{display:inline;font:600 14px var(--sans,system-ui)}
+ .work-index #chapter-links{display:flex}
+ .work-index a,.work-index button{display:grid;place-items:center;width:42px;height:42px;font:600 14px Consolas,monospace}
+ .work-index.compact #chapter-links,.work-index a span{display:none}
+ .work-index:not(.compact) svg{transform:rotate(180deg)}
+ .work-index a[aria-current]{color:var(--red);box-shadow:inset 0 -3px var(--red);background:var(--surface)}
+ #projects :is(a,button,input,summary){scroll-margin-bottom:80px}
+ .work-index:has(:focus-visible){z-index:4}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes typeSet{from{clip-path:inset(0 0 96%);transform:translateY(24px)}to{clip-path:inset(-8%);transform:none}}
+ @keyframes develop{from{clip-path:inset(20% 22% 20% 22% round 50%);transform:scale(.85) rotate(-7deg)}to{clip-path:inset(-15% round 0);transform:none}}
+ .hero>div>*{animation:typeSet .83s cubic-bezier(.17,.83,.22,1) backwards}
+ .hero h1{animation-delay:.09s}
+ .hero .lead{animation-delay:.2s}
+ .hero .sub{animation-delay:.29s}
+ .hero .actions,.hero .social{animation-delay:.38s}
+ .hero .portrait{animation:develop 1.22s cubic-bezier(.16,.79,.24,1) backwards}
+ .project:not(:focus-within,:hover) figure{transform:perspective(1200px) translateY(var(--offset,0px)) rotateY(var(--angle,0deg));clip-path:inset(var(--inset,0%) 0 0)}
+ .project:not(:focus-within,:hover) .project-copy h3{transform:translateX(calc(var(--offset,0px) * .36))}
+ .project figure,.project h3{transition:transform .14s ease-out,clip-path .14s ease-out}
+}
+@media(prefers-reduced-motion:reduce){.compare-tools .sweep{display:none}}
+@media print{.work-index.in-work:not([hidden]){display:none}}

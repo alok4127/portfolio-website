@@ -124,3 +124,100 @@ form.onsubmit = async event => {
     status.textContent = 'Delivery couldn’t be confirmed. Please email me directly.';
   } finally { submit.disabled = false; }
 };
+
+// Keep the static screenshots and links usable when scripting is unavailable.
+const projects = [...document.querySelectorAll('.project')];
+const indexPanel = document.querySelector('.work-index');
+const indexToggle = indexPanel.querySelector('button');
+function setIndex(compact) {
+  const name = compact ? 'Expand sidebar' : 'Collapse sidebar';
+  indexToggle.setAttribute('aria-expanded', String(!compact));
+  indexToggle.setAttribute('aria-label', 'Projects · '+name);
+  indexToggle.title = name;
+  indexPanel.classList.toggle('compact',compact);
+}
+indexPanel.hidden = false;
+let startCompact = false;
+try { startCompact = localStorage.getItem('portfolio.index') === 'compact'; } catch {}
+setIndex(startCompact);
+indexToggle.onclick = () => {
+  const compact = !indexPanel.classList.contains('compact');
+  setIndex(compact);
+  try { localStorage.setItem('portfolio.index',compact ? 'compact' : 'open'); } catch {}
+};
+const chapters = projects.map((project,i) => {
+  const name = project.querySelector('h3').textContent;
+  const link = document.createElement('a');
+  const text = document.createElement('span');
+  link.href = '#' + project.id;
+  link.title = name;
+  const number = String(i+1).padStart(2,'0');
+  link.setAttribute('aria-label',number+' '+name);
+  link.textContent = number;
+  text.textContent = name;
+  link.append(text);
+  indexPanel.querySelector('#chapter-links').append(link);
+  const frame = project.querySelector('.compare-frame');
+  const enlarge = frame.querySelector('a');
+  const light = enlarge.querySelector('img');
+  const dark = new Image();
+  dark.alt = '';
+  dark.className = 'compare-dark';
+  dark.loading = 'lazy';
+  const controls = project.querySelector('.compare-tools');
+  const slider = controls.querySelector('input');
+  function position() {
+    const amount = Number(slider.value);
+    frame.style.setProperty('--split',amount + '%');
+    slider.setAttribute('aria-valuetext',amount + '% light, ' + (100-amount) + '% dark');
+    const scheme = amount >= 50 ? 'light' : 'dark';
+    enlarge.href = scheme === 'light' ? light.src : dark.src;
+    enlarge.setAttribute('aria-label','Enlarge '+name+' '+scheme+' screenshot');
+  }
+  // Drag the divider directly or use the labelled range below the frame.
+  const grip = document.createElement('span');
+  grip.className = 'compare-grip';
+  grip.setAttribute('aria-hidden','true');
+  grip.textContent = '↔';
+  frame.append(grip);
+  function drag(event) {
+    if (!grip.hasPointerCapture(event.pointerId)) return;
+    const rect = frame.getBoundingClientRect();
+    slider.value = String(Math.round(100*(event.clientX - rect.left)/rect.width));
+    position();
+  }
+  grip.onpointerdown = event => {
+    if(!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    grip.setPointerCapture(event.pointerId);
+    slider.focus({preventScroll:true});
+  };
+  grip.onpointermove = drag;
+  grip.onpointerup = drag;
+  dark.onload = () => {
+    controls.hidden = false;
+    frame.classList.add('comparing');
+    position();
+  };
+  dark.src = light.src.replace('-light.png','-dark.png');
+  enlarge.append(dark);
+  slider.oninput = position;
+  for (const button of controls.querySelectorAll('button')) {
+    button.onclick = () => {slider.value = button.dataset.side; position();};
+  }
+  return link;
+});
+function chapterPosition() {
+  const work = document.querySelector('#projects').getBoundingClientRect();
+  const visible = (work.top < 134 && work.bottom > innerHeight * .46) || indexPanel.contains(document.activeElement);
+  indexPanel.classList.toggle('in-work',visible);
+  const current = Math.max(0,projects.findLastIndex(el => el.getBoundingClientRect().top < innerHeight*.45));
+  chapters.forEach((link,i)=>{
+    if (current === i) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+  root.style.setProperty('--read',String(scrollY / Math.max(1,root.scrollHeight-innerHeight)));
+}
+window.addEventListener('scroll',chapterPosition,{passive:true});
+window.addEventListener('resize',chapterPosition);
+chapterPosition();

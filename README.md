@@ -27,3 +27,7 @@ The browser recordings use local app builds. The Swing clips capture the running
 - Videos are loaded on demand. Use matching WebM and WebP filenames for new captures.
 - Check keyboard navigation, both colour themes, screenshot enlargement and video playback before publishing.
 - Keep the résumé PDF at assets/resume/Alok-Ramteke-Resume-2026-12.pdf so existing links continue to work.
+
+## Local portfolio checks
+
+Install Playwright Core 1.56.1 in a separate tooling directory and expose its node_modules via NODE_PATH. With Chrome installed, run `node .github/check.cjs`. The fixture binds only to loopback, applies the page headers from vercel.json, plays the featured videos and intercepts both contact submissions. Four low-resolution colour samples catch large changes to the first viewport. Use `--record` only after reviewing intentional design changes. Verify hosting headers and Formspree delivery separately on deployment.

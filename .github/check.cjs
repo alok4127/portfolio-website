@@ -1,0 +1,152 @@
+const { chromium } = require('playwright-core')
+const fs = require('node:fs')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+const root = path.resolve(__dirname, '..')
+const headers = require('../vercel.json').headers
+const mime = {html:'text/html',css:'text/css',js:'text/javascript',jpg:'image/jpeg',png:'image/png',webp:'image/webp',webm:'video/webm',svg:'image/svg+xml',ico:'image/x-icon',pdf:'application/pdf'}
+const server = require('node:http').createServer((req,res) => {
+  const url = new URL(req.url,'http://localhost')
+  let file = path.resolve(root,'.'+decodeURIComponent(url.pathname))
+  if (!file.startsWith(root+path.sep) && file!==root) return res.writeHead(403).end()
+  if (fs.statSync(file,{throwIfNoEntry:false})?.isDirectory()) file = path.join(file,'index.html')
+  if (!fs.existsSync(file)) return res.writeHead(404).end()
+  for (const rule of headers) if (rule.source==='/(.*)' || rule.source===url.pathname)
+    for(const {key,value} of rule.headers) res.setHeader(key,value)
+  res.setHeader('Content-Type',mime[path.extname(file).slice(1)] || 'application/octet-stream')
+  fs.createReadStream(file).pipe(res)
+})
+async function test(){
+  const browser = await chromium.launch({channel:'chrome',headless:true})
+  try {
+    const base='http://127.0.0.1:'+server.address().port
+    const p = await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'})
+    p.setDefaultTimeout(6000)
+    let status=503, requests=0
+    const errors=[]
+    p.on('pageerror',e=>errors.push(e.message))
+    p.on('console',m=>{if(/violates|content security policy/i.test(m.text()))errors.push(m.text())})
+    await p.route('**/*',r=>{
+      const u=new URL(r.request().url())
+      if(u.origin===base)return r.continue()
+      if(u.origin==='https://formspree.io'){
+        requests++
+        return r.fulfill({status,headers:{'access-control-allow-origin':base},json:{ok:status===200}})
+      }
+      return r.abort()
+    })
+    const response=await p.goto(base)
+    assert(response.headers()['content-security-policy'])
+    const bad=await p.evaluate(async()=>{
+      const bad=[]
+      for(const n of document.querySelectorAll('[href],[src]')){
+        const u=new URL(n.getAttribute('href')||n.getAttribute('src'),location.href)
+        if(u.origin!==location.origin)continue
+        if(u.hash && u.pathname==='/' && !document.getElementById(u.hash.slice(1)))bad.push(u.hash)
+        if(u.pathname!=='/')bad.push(u.pathname)
+      }
+      return bad
+    })
+    for(const asset of new Set(bad)){assert(!asset.startsWith('#'),asset);assert((await fetch(base+asset,{method:'HEAD'})).ok,asset)}
+    const snapshot={}
+    for(const width of [1440,390]){
+      await p.setViewportSize({width,height:900})
+      if(width===390){
+        await p.focus('#menu')
+        await p.keyboard.press('Enter')
+        assert.equal(await p.getAttribute('#menu','aria-expanded'),'true')
+        await p.keyboard.press('Escape')
+        assert.equal(await p.getAttribute('#menu','aria-expanded'),'false')
+      }
+      for(const mode of ['dark','light']){
+        if((await p.getAttribute('html','data-theme')||'dark')!==mode){
+          await p.focus('#theme')
+          await p.keyboard.press('Enter')
+        }
+        assert.equal(await p.getAttribute('html','data-theme')||'dark',mode)
+        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+        await p.evaluate(()=>{window.scrollTo(0,0);document.activeElement.blur()})
+        const img=await p.screenshot({animations:'disabled',path:process.env.SHOTS && path.join(process.env.SHOTS,'Website-'+width+'-'+mode+'.png')})
+        snapshot[width+mode]=await p.evaluate(async bytes=>{
+          const im=new Image()
+          im.src='data:image/png;base64,'+bytes
+          await im.decode()
+          const ctx=document.createElement('canvas').getContext('2d')
+          ctx.imageSmoothingQuality='high'
+          ctx.drawImage(im,0,0,12,10)
+          return Array.from(ctx.getImageData(0,0,12,10).data).filter((_,i)=>i%4!==3)
+        },img.toString('base64'))
+      }
+    }
+    await p.setViewportSize({width:1440,height:960})
+    await p.locator('#projects').evaluate(el=>el.scrollIntoView())
+    const indexToggle=p.locator('.index-toggle')
+    await indexToggle.waitFor()
+    const labels = await p.locator('#chapter-links a').evaluateAll(links =>
+      links.map(link => [link.firstChild.textContent, link.getAttribute('aria-label')]))
+    assert.equal(labels.length, 3)
+    for (const [number, name] of labels) assert(name.startsWith(number+' '))
+    await indexToggle.focus()
+    await p.keyboard.press('Enter')
+    assert.equal(await indexToggle.getAttribute('aria-expanded'),'false')
+    await p.keyboard.press('Enter')
+    assert.equal(await indexToggle.getAttribute('aria-expanded'),'true')
+    for(const project of await p.locator('.project').all()){
+      const slider=project.locator('.compare-tools input')
+      await slider.scrollIntoViewIfNeeded()
+      await slider.focus()
+      await p.keyboard.press('Home')
+      assert((await project.locator('.screen').getAttribute('href')).endsWith('-dark.png'))
+      await p.keyboard.press('End')
+      assert((await project.locator('.screen').getAttribute('href')).endsWith('-light.png'))
+      await slider.fill('55')
+    }
+    const first = p.locator('.compare-frame').first()
+    await first.scrollIntoViewIfNeeded()
+    await first.evaluate(el=>el.scrollIntoView({block:'center'}))
+    const bounds = await first.boundingBox()
+    const grip=await first.locator('.compare-grip').boundingBox()
+    await p.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2)
+    await p.mouse.down()
+    await p.mouse.move(bounds.x+.21*bounds.width,grip.y+grip.height/2,{steps:8})
+    await p.mouse.up()
+    const control=p.locator('.compare-tools input').first()
+    assert(Math.abs(Number(await control.inputValue())-21)<=1)
+    await control.fill('55')
+    if(process.env.SHOTS){
+      await p.locator('#projects').evaluate(el=>el.scrollIntoView())
+      await p.screenshot({path:path.join(process.env.SHOTS,'Website-index.png')})
+    }
+    await p.locator('[data-shot]').first().focus()
+    await p.keyboard.press('Enter')
+    await p.waitForSelector('dialog[open]')
+    await p.keyboard.press('Escape')
+    await p.waitForSelector('dialog',{state:'hidden'})
+    for(const a of await p.locator('.project [data-demo]').all()){
+      await a.click()
+      await p.waitForFunction(()=>document.querySelector('dialog video')?.readyState>=2)
+      await p.keyboard.press('Escape')
+      await p.waitForSelector('dialog',{state:'hidden'})
+    }
+    for(const [name,text] of Object.entries({name:'Test',email:'test@example.invalid',subject:'Local test',message:'Mock delivery'}))
+      await p.fill('[name='+name+']',text)
+    await p.click('form button')
+    await p.getByText(/Delivery couldn/).waitFor()
+    assert.equal(await p.inputValue('textarea'),'Mock delivery')
+    status=200
+    await p.click('form button')
+    await p.getByText(/Your message was sent/).waitFor()
+    assert.equal(await p.inputValue('textarea'),'')
+    assert.equal(requests,2)
+    assert.deepEqual(errors,[])
+    const file=path.join(__dirname,'visual-baseline.json')
+    if(process.argv.includes('--record'))fs.writeFileSync(file,JSON.stringify(snapshot)+'\n')
+    const expected=JSON.parse(fs.readFileSync(file))
+    for(const [key,values] of Object.entries(snapshot)){
+      const diff=values.reduce((sum,x,i)=>sum+Math.abs(x-expected[key][i]),0)/values.length
+      assert(diff<13,key+' visual drift '+diff)
+    }
+    console.log('PASS headers, links, keyboard, layouts, four visual samples, demo playback and both mock deliveries')
+  } finally { await browser.close() }
+}
+server.listen(0,'127.0.0.1',()=>test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close()))
