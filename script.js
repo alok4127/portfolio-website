@@ -72,6 +72,7 @@ if (dialog.showModal) {
         item.alt = link.querySelector('img')?.alt || title + ' application screenshot';
       }
       item.onerror = () => {
+        if (item.parentNode !== media) return;
         const download = document.createElement('a');
         download.href = link.href;
         download.textContent = 'Download ' + title + (video ? ' recording' : ' screenshot');
@@ -89,7 +90,15 @@ if (dialog.showModal) {
     if (event.target === dialog && !dialog.matches(':hover')) dialog.close();
   };
   dialog.onclose = () => {
-    media.querySelector('video')?.pause();
+    // A queued close event can arrive after the next demo has opened.
+    if (dialog.open) return;
+    const player = media.querySelector('video');
+    if (player) {
+      player.onerror = null;
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+    }
     media.replaceChildren();
   };
 }

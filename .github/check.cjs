@@ -14,7 +14,21 @@ const server = require('node:http').createServer((req,res) => {
   for (const rule of headers) if (rule.source==='/(.*)' || rule.source===url.pathname)
     for(const {key,value} of rule.headers) res.setHeader(key,value)
   res.setHeader('Content-Type',mime[path.extname(file).slice(1)] || 'application/octet-stream')
-  fs.createReadStream(file).pipe(res)
+  const size = fs.statSync(file).size
+  res.setHeader('Accept-Ranges', 'bytes')
+  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '')
+  const start = range ? Number(range[1]) : 0
+  const end = range?.[2] ? Math.min(Number(range[2]), size - 1) : size - 1
+  if (range) {
+    if (start > end) return res.writeHead(416, {'Content-Range':'bytes */'+size}).end()
+    res.statusCode = 206
+    res.setHeader('Content-Range', 'bytes '+start+'-'+end+'/'+size)
+  }
+  res.setHeader('Content-Length', end - start + 1)
+  if (req.method === 'HEAD') return res.end()
+  const stream = fs.createReadStream(file, {start, end})
+  res.on('close', () => stream.destroy())
+  stream.pipe(res)
 })
 async function test(){
   const browser = await chromium.launch({channel:'chrome',headless:true})
@@ -64,6 +78,9 @@ async function test(){
           await p.keyboard.press('Enter')
         }
         assert.equal(await p.getAttribute('html','data-theme')||'dark',mode)
+        const portrait = p.locator('.portrait img')
+        assert.equal(await portrait.evaluate(img=>getComputedStyle(img).borderRadius),'0px')
+        assert.equal(await p.locator('.portrait svg').count(),0)
         const icon = mode==='light' ? '.moon' : '.sun'
         assert(await p.locator('#theme '+icon).isVisible())
         assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -138,7 +155,13 @@ async function test(){
         const player=document.querySelector('dialog[open] video')
         if(player?.error)throw Error(player.error.message)
         return player?.readyState>=2
-      },null,{timeout:20000})
+      },null,{timeout:20000}).catch(async error=>{
+        console.error(await p.evaluate(()=>{
+          const v = document.querySelector('dialog video')
+          return v ? [v.currentSrc, v.readyState, v.networkState, v.error?.message] : 'Missing video'
+        }))
+        throw error
+      })
       await p.keyboard.press('Escape')
       await p.waitForSelector('dialog',{state:'hidden'})
     }
