@@ -6,6 +6,8 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,7 +24,8 @@ jobs:
         run: |
           mkdir _site
           cp -R assets demos *.html *.css *.js favicon.ico _site/
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - id: upload
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: _site
@@ -44,4 +47,29 @@ jobs:
     steps:
       - name: Publish the verified site
         id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.browser.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          # Pass the short-lived proof directly to Pages without storing it in a file or step output.
+          endpoint="repos/$GITHUB_REPOSITORY/pages/deployments"
+          deployment=$(
+            curl --fail --silent --show-error \
+              --header "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" |
+            jq -e '{artifact_id: (env.ARTIFACT_ID | tonumber), pages_build_version: env.GITHUB_SHA, oidc_token: .value}' |
+            gh api "$endpoint" --input -
+          )
+          id=$(jq -er '.id' <<< "$deployment")
+          echo "page_url=$(jq -er '.page_url' <<< "$deployment")" >> "$GITHUB_OUTPUT"
+          for attempt in {1..90}; do
+            state=$(gh api "$endpoint/$id" --jq '.status')
+            case "$state" in
+              succeed) exit 0 ;;
+              queued|pending|in_progress|deployment_in_progress|syncing_files) sleep 5 ;;
+              *) echo "::error::Pages deployment returned $state"; exit 1 ;;
+            esac
+          done
+          echo "::error::Pages deployment timed out"
+          exit 1
