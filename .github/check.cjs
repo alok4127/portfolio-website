@@ -64,8 +64,16 @@ async function test(){
           await p.keyboard.press('Enter')
         }
         assert.equal(await p.getAttribute('html','data-theme')||'dark',mode)
+        const icon = mode==='light' ? '.moon' : '.sun'
+        assert(await p.locator('#theme '+icon).isVisible())
         assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-        await p.evaluate(()=>{window.scrollTo(0,0);document.activeElement.blur()})
+        await p.evaluate(async()=>{
+          document.activeElement.blur()
+          window.scrollTo({top:0,behavior:'instant'})
+          await document.fonts.ready
+          await document.querySelector('.portrait img').decode()
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+        })
         const img=await p.screenshot({animations:'disabled',path:process.env.SHOTS && path.join(process.env.SHOTS,'Website-'+width+'-'+mode+'.png')})
         snapshot[width+mode]=await p.evaluate(async bytes=>{
           const im=new Image()
@@ -124,7 +132,13 @@ async function test(){
     await p.waitForSelector('dialog',{state:'hidden'})
     for(const a of await p.locator('.project [data-demo]').all()){
       await a.click()
-      await p.waitForFunction(()=>document.querySelector('dialog video')?.readyState>=2)
+      const video=p.locator('dialog[open] video')
+      await video.waitFor()
+      await p.waitForFunction(()=>{
+        const player=document.querySelector('dialog[open] video')
+        if(player?.error)throw Error(player.error.message)
+        return player?.readyState>=2
+      },null,{timeout:20000})
       await p.keyboard.press('Escape')
       await p.waitForSelector('dialog',{state:'hidden'})
     }
@@ -139,7 +153,7 @@ async function test(){
     assert.equal(await p.inputValue('textarea'),'')
     assert.equal(requests,2)
     assert.deepEqual(errors,[])
-    const file=path.join(__dirname,'visual-baseline.json')
+    const file=path.join(__dirname,process.platform==='linux'?'visual-baseline-linux.json':'visual-baseline.json')
     if(process.argv.includes('--record'))fs.writeFileSync(file,JSON.stringify(snapshot)+'\n')
     const expected=JSON.parse(fs.readFileSync(file))
     for(const [key,values] of Object.entries(snapshot)){

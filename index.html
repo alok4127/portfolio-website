@@ -26,7 +26,12 @@
     <nav aria-label="Main" id="nav">
       <a href="#projects">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#resume">Résumé</a><a href="#contact">Contact</a>
     </nav>
-    <button id="theme" aria-label="Switch colour theme" hidden></button>
+    <button id="theme" aria-label="Switch colour theme" hidden>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></g>
+          <path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
+        </svg>
+      </button>
     <button id="menu" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
   </div>
 </header>
@@ -38,7 +43,7 @@
       <p class="lead">I build tools for tracing service failures, investigating payments and measuring investment risk.</p>
       <p class="sub">Computer Science at SRM IST · Class of 2028</p>
       <div class="actions"><a class="primary" href="#projects">View selected work <span>↓</span></a><a class="line" href="assets/resume/Alok-Ramteke-Resume-2026-12.pdf" download>Download résumé ↓</a></div>
-      <div class="social"><a href="https://github.com/alok4127">GitHub ↗</a><a href="https://www.linkedin.com/in/alok-ramteke-921401345/">LinkedIn ↗</a><a href="mailto:alokramteke.work@gmail.com">Email ↗</a></div>
+      <div class="social"><a href="https://github.com/alok4127">GitHub <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a href="https://www.linkedin.com/in/alok-ramteke-921401345/">LinkedIn <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a href="mailto:alokramteke.work@gmail.com">Email <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
     </div>
     <figure class="portrait">
       <div class="portrait-print">
@@ -66,7 +71,7 @@
         <h3>SentinelIQ</h3>
         <p>I built SentinelIQ to trace a slow request back to the services involved. It turns incoming telemetry into a searchable event stream and groups related failures into incidents.</p>
         <p class="stack">Spring Boot · React · TypeScript · Server-Sent Events</p>
-        <div class="actions"><a class="watch" href="assets/demos/sentineliq.webm" data-demo>▶ &nbsp; Watch demo</a><a class="line" href="https://github.com/alok4127/SentinelIQ">Source code ↗</a></div>
+        <div class="actions"><a class="watch" href="assets/demos/sentineliq.webm" data-demo>▶ &nbsp; Watch demo</a><a class="line" href="https://github.com/alok4127/SentinelIQ">Source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
         <details><summary>Engineering notes</summary><h4>When should the dashboard refresh?</h4><p>I used one Server-Sent Events connection per tab to announce new arrivals and refresh charts after processing. During a local failure drill, the ingestion API accepted 144 simulated events in 18 batches. HTTP and Kafka share an event ID check to prevent duplicate processing.</p><a class="line" href="#sentineliq">Project permalink</a></details>
       </div>
       <figure>
@@ -87,7 +92,7 @@
         <h3>FraudGuard</h3>
         <p>A flagged payment needs an explanation. I built a console where an analyst can inspect the rules behind a score, open the linked case and record a decision.</p>
         <p class="stack">Java · Spring Boot · React · TypeScript</p>
-        <div class="actions"><a class="watch" href="assets/demos/fraudguard.webm" data-demo>▶ &nbsp; Watch demo</a><a class="line" href="https://github.com/alok4127/Fraudguard">Source code ↗</a></div>
+        <div class="actions"><a class="watch" href="assets/demos/fraudguard.webm" data-demo>▶ &nbsp; Watch demo</a><a class="line" href="https://github.com/alok4127/Fraudguard">Source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
         <details><summary>Engineering notes</summary><h4>Why did this payment get declined?</h4><p>I kept each rule’s contribution visible alongside the final score. In the recording, a simulated $8,900 payment scores 92 out of 100. The analyst can see how amount, velocity and device signals contributed. To check how the review threshold performs on unseen examples, I separated 560 synthetic calibration samples from 240 test samples.</p><a class="line" href="#fraudguard">Project permalink</a></details>
       </div>
       <figure>
@@ -108,7 +113,7 @@
         <h3>PortfolioIQ</h3>
         <p>I built a workspace for comparing a portfolio with a benchmark. It connects individual holdings to performance, risk and allocation, with a dated report you can export.</p>
         <p class="stack">React · TypeScript · Spring Boot · SQL</p>
-        <div class="actions"><a class="watch" href="assets/demos/portfolioiq.webm" data-demo>▶ &nbsp; Watch demo</a><a class="line" href="https://github.com/alok4127/PortfolioIQ">Source code ↗</a></div>
+        <div class="actions"><a class="watch" href="assets/demos/portfolioiq.webm" data-demo>▶ &nbsp; Watch demo</a><a class="line" href="https://github.com/alok4127/PortfolioIQ">Source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
         <details><summary>Engineering notes</summary><h4>How do you keep a comparison reproducible?</h4><p>The demo compares portfolio and benchmark returns across 237 matching dates. You can inspect the underlying values and save a valuation that stays fixed when holdings change. A GitHub Actions workflow runs frontend tests, Maven verification and a PostgreSQL smoke test.</p><a class="line" href="#portfolioiq">Project permalink</a></details>
       </div>
       <figure>
@@ -128,24 +133,24 @@
       <article>
         <h3>Artha</h3><p>React · TypeScript · Node.js · SQLite</p>
         <p class="caption">Compare daily spending across months, find the largest expense day and check how much is left for savings goals.</p>
-        <div class="actions"><a class="line" href="https://github.com/alok4127/Artha">Artha source code ↗</a></div>
+        <div class="actions"><a class="line" href="https://github.com/alok4127/Artha">Artha source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
       </article>
       <article>
         <h3>Aegis</h3><p>React · TypeScript · ONNX Runtime Web</p>
         <p class="caption">Check a suspicious message on your device and see which phrases ask for a secret code or pressure you to act.</p>
-        <div class="actions"><a class="line" href="https://github.com/alok4127/Aegis">Aegis source code ↗</a></div>
+        <div class="actions"><a class="line" href="https://github.com/alok4127/Aegis">Aegis source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
       </article>
       <article>
         <h3>Margin — Personal Notebook</h3><p>React · Express · MongoDB</p><p class="caption">A focused notes workspace with search, tags, pinning, archiving and light/dark appearances. The interactive demo saves changes in your browser, independently of the full-stack API.</p>
-        <div class="actions"><a class="line" href="demos/margin/" target="_blank" rel="noopener noreferrer">Live demo ↗</a><a class="line" data-shot href="assets/demos/margin.webp">Screenshot</a><a class="line" href="https://github.com/alok4127/notes-management-system">Code ↗</a></div>
+        <div class="actions"><a class="line" href="demos/margin/" target="_blank" rel="noopener noreferrer">Live demo <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a class="line" data-shot href="assets/demos/margin.webp">Screenshot</a><a class="line" href="https://github.com/alok4127/notes-management-system">Code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
       </article>
       <article>
         <h3>Student Registration</h3><p>Java Swing · JDBC · MySQL</p><p class="caption">Form walkthrough. Sample details are entered and cleared without writing to MySQL.</p>
-        <div class="actions"><a class="line" data-demo href="assets/demos/registration.webm">Play clip</a><a class="line" data-shot href="assets/demos/registration.webp">Screenshot</a><a class="line" href="https://github.com/alok4127/Student-Registration-System-">Code ↗</a></div>
+        <div class="actions"><a class="line" data-demo href="assets/demos/registration.webm">Play clip</a><a class="line" data-shot href="assets/demos/registration.webp">Screenshot</a><a class="line" href="https://github.com/alok4127/Student-Registration-System-">Code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
       </article>
       <article id="forma-calculator">
         <h3>Forma Calculator</h3><p>Java Swing · JavaScript</p><p class="caption">Compact desktop scientific calculator with expression parsing, degrees and radians, memory and automated tests. The interactive browser companion reproduces its keypad and core functions.</p>
-        <div class="actions"><a class="line" href="demos/forma/">Live demo ↗</a><a class="line" data-shot href="assets/demos/forma.png">Screenshot</a><a class="line" href="https://github.com/alok4127/Calculator">Code ↗</a></div>
+        <div class="actions"><a class="line" href="demos/forma/">Live demo <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a class="line" data-shot href="assets/demos/forma.png">Screenshot</a><a class="line" href="https://github.com/alok4127/Calculator">Code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
       </article>
     </details>
   </section>
@@ -177,10 +182,10 @@
       </details>
     </div>
   </section>
-  <section class="split" id="resume"><h2>Résumé</h2><div><p class="label">One page &nbsp; / &nbsp; PDF</p><div class="actions"><a class="primary" href="assets/resume/Alok-Ramteke-Resume-2026-12.pdf" target="_blank" rel="noopener">Preview résumé ↗</a><a class="line" download href="assets/resume/Alok-Ramteke-Resume-2026-12.pdf">Download ↓</a></div></div></section>
+  <section class="split" id="resume"><h2>Résumé</h2><div><p class="label">One page &nbsp; / &nbsp; PDF</p><div class="actions"><a class="primary" href="assets/resume/Alok-Ramteke-Resume-2026-12.pdf" target="_blank" rel="noopener">Preview résumé <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a class="line" download href="assets/resume/Alok-Ramteke-Resume-2026-12.pdf">Download ↓</a></div></div></section>
   <section class="split" id="contact">
     <div><h2>Get in touch</h2><p>Open to software engineering internships.</p><a class="line" href="mailto:alokramteke.work@gmail.com">alokramteke.work@gmail.com</a> <button id="copy" hidden>Copy</button>
-      <div class="social"><a href="https://github.com/alok4127">GitHub ↗</a><a href="https://www.linkedin.com/in/alok-ramteke-921401345/">LinkedIn ↗</a><a href="tel:+918591622553">Phone ↗</a></div>
+      <div class="social"><a href="https://github.com/alok4127">GitHub <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a href="https://www.linkedin.com/in/alok-ramteke-921401345/">LinkedIn <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a href="tel:+918591622553">Phone <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
     </div>
     <form id="contactForm" action="https://formspree.io/f/xaewvwej" method="post">
       <label>Name<input name="name" maxlength="100" autocomplete="name" required></label>
@@ -189,7 +194,7 @@
       <label>Message<textarea name="message" maxlength="4000" rows="4" required></textarea></label>
       <input type="text" name="_gotcha" hidden tabindex="-1" autocomplete="off">
       <p class="caption" id="privacy">Formspree processes your contact details and message for email delivery. Please leave out sensitive information.</p>
-      <button aria-describedby="privacy" class="primary" type="submit">Send message ↗</button><p role="status"></p>
+      <button aria-describedby="privacy" class="primary" type="submit">Send message <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></button><p role="status"></p>
     </form>
   </section>
 </main>

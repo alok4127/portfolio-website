@@ -27,6 +27,8 @@ nav{gap:clamp(18px,3vw,40px)}
 nav a,.actions,.social,#menu,#copy,.line,footer,.bar button{font-size:14px;font-weight:600}
 #menu{display:none}
 #theme{width:38px;height:38px;border:1px solid var(--rule);border-radius:50%;font:22px/1 Georgia}
+#theme svg{display:block;margin:auto}
+:root[data-theme=light] #theme .sun,:root:not([data-theme=light]) #theme .moon{display:none}
 #theme:hover{border-color:var(--red)}
 section{border-bottom:1px solid var(--rule);padding:70px 0}
 h1,h2,h3,h4,p,figure,dl,dd{margin:0}

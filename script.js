@@ -8,7 +8,6 @@ menu.hidden = theme.hidden = false;
 
 function displayTheme() {
   const light = root.dataset.theme === 'light';
-  theme.textContent = light ? '☾' : '☼';
   theme.setAttribute('aria-label', light ? 'Use dark theme' : 'Use light theme');
 }
 displayTheme();
