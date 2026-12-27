@@ -2,7 +2,9 @@
 
 [Portfolio](https://alokramtekeportfolio.vercel.app/) · [Résumé](assets/resume/Alok-Ramteke-Resume-2026-12.pdf)
 
-A static portfolio built with HTML, CSS and JavaScript. The work section features three selected engineering projects, with recordings, screenshots and source code. Supporting projects include interactive browser demos.
+A static portfolio built with HTML, CSS and JavaScript. All eight projects include a browser demo, an application screenshot and source code. The featured projects also include recordings and light/dark comparisons.
+
+The six demos in `demos/studio.js` illustrate a single task each with fictional data and simplified calculations. They run entirely in memory and reset on reload. They do not expose account services, process real payments, scan messages or submit student records. Margin and Forma retain their standalone browser implementations.
 
 ## Run locally
 

@@ -1,0 +1,73 @@
+.playground{margin:0;padding:0 5vw 6vh;background:#f7f5ef;color:#242321;font:16px/1.5 system-ui,sans-serif}
+.playground header,.studio .desk,.studio .ticks{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.playground header,.playground .studio{max-width:1120px;margin:auto}
+.playground header{padding:3vh 0}
+.playground h1{font:normal clamp(22px,3vw,38px)/1.1 Georgia,serif;margin:0;letter-spacing:-.035em;text-align:center}
+.playground a{font-size:14px;color:inherit;text-underline-offset:4px}
+.playground:has([data-app=aegis]){background:#171717;color:#fafafa}
+.spot-picker{display:flex;gap:clamp(10px,3vw,40px);justify-content:center;margin:12px 0}
+.spot-picker button{border-bottom:2px solid transparent;padding:12px 0;font:600 clamp(12px,2vw,16px)/1.35 system-ui,sans-serif;color:var(--body)}
+.spot-picker button[aria-pressed=true]{border-color:currentColor;color:var(--red)}
+.studio,.studio *{box-sizing:border-box}
+.studio{--base:#f5f1e7;--accent:#a82228;--text:#372625;--dim:#635653;--alt:#8d645b;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 clamp(16px,5vw,84px) 32px;
+  background:var(--base);color:var(--text);border:1px solid color-mix(in srgb,var(--text) 16%,transparent);
+  font:15px/1.5 system-ui,sans-serif;text-align:center;isolation:isolate;color-scheme:light;border-radius:10px}
+.studio[data-app=portfolioiq]{--text:#102640;--accent:#173c64;--dim:#46566b;--alt:#895d23}
+.studio[data-app=fraudguard]{--base:#edf3e9;--text:#1d3026;--accent:#316344;--dim:#46564b}
+.studio[data-app=artha]{--base:#f6f6ed;--text:#213d33;--accent:#245843;--dim:#516052;--alt:#8e5d25}
+.studio[data-app=aegis]{--base:#222;--text:#fff;--accent:#eee;--dim:#ccc;color-scheme:dark}
+.studio[data-app=registration]{--base:#f1f4f6;--text:#203248;--accent:#275582;--dim:#47576a}
+.studio .desk{width:100%;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 20%,transparent);color:var(--dim);font-size:13px;font-weight:550;text-align:left}
+.studio button,.studio select{font:600 14px/1.3 system-ui,sans-serif;min-height:44px;padding:10px 16px;border:1px solid color-mix(in srgb,var(--text) 42%,transparent);border-radius:6px;color:var(--text);background:transparent;cursor:pointer}
+.studio button:is(:hover,[aria-pressed=true]):enabled{background:var(--accent);color:var(--base)}
+.studio button:disabled{opacity:.48;cursor:default}
+.studio :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.studio .desk button{font-size:13px;padding:0 6px;border:0;white-space:nowrap;color:inherit}
+.studio h2{font:400 clamp(30px,4vw,56px)/1.09 Georgia,serif;letter-spacing:-.035em;color:inherit;margin:30px 0 10px}
+.studio .hint,.studio .ticks,.studio .result span{color:var(--dim)}
+.studio .result{display:grid;margin:18px 0 12px;gap:4px}
+.studio strong{color:var(--accent);font:normal clamp(48px,6vw,84px)/1.08 Georgia,serif;letter-spacing:-.04em}
+.studio .plot{width:calc(100% - 18px);height:clamp(148px,22vh,242px);position:relative;cursor:crosshair;touch-action:pan-y}
+.studio svg{width:100%;height:100%;display:block;overflow:visible;position:absolute;inset:0;color:var(--accent)}
+.studio .ruler{stroke:currentColor;opacity:.15}
+.studio .guide,.studio .cursor,.studio .trace{stroke:currentColor;fill:none;vector-effect:non-scaling-stroke}
+.studio .guide{stroke:var(--alt);stroke-width:2;stroke-dasharray:5 6}
+.studio .trace{stroke-width:3;stroke-linejoin:round}
+.studio .wash{fill:currentColor;opacity:.075}
+.studio .point{position:absolute;width:18px;height:18px;background:var(--accent);border:3px solid var(--base);box-shadow:0 0 0 1px var(--accent);border-radius:50%;transform:translate(-50%,-50%)}
+.studio input.scrub{display:block;width:100%;cursor:ew-resize;accent-color:var(--accent);padding:0;margin:0;height:38px;background:transparent;border:none}
+.studio .ticks{font-variant-numeric:tabular-nums;font-size:13px;width:100%}
+.studio .switches{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.studio .readout{font-weight:600;padding:18px 0;min-height:60px;font-variant-numeric:tabular-nums}
+.studio .dial{position:relative;width:230px;height:230px;margin:34px 0;display:grid;place-content:center}
+.studio .dial svg{transform:rotate(-90deg)}
+.studio .letter,.studio .record{max-width:680px;margin:40px auto 10px;text-align:left;font:normal clamp(27px,4vw,44px)/1.45 Georgia,serif}
+.studio .letter button{font:inherit;padding:0 4px;border:0;border-bottom:1px dashed currentColor;border-radius:0}
+.studio .advice{border-top:1px solid var(--dim);padding-top:20px}
+.studio .record{display:grid;width:100%;padding:clamp(16px,4vw,40px);border-left:6px solid var(--accent);background:white;box-shadow:0 14px 34px #14385b12;gap:16px}
+.studio .record strong{font-size:clamp(28px,5vw,54px)}
+.studio .record small{font:14px monospace;letter-spacing:.1em}
+.studio .record label{display:grid;grid-template-columns:30% 70%;align-items:center;color:var(--dim);font:16px system-ui}
+@media(prefers-reduced-motion:no-preference){
+  .studio .trace{stroke-dasharray:1;animation:draw-line .9s ease-out}
+  @keyframes draw-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  .studio .dial circle{transition:stroke-dashoffset .55s ease}
+  .studio .plot,.studio .dial,.studio .letter,.studio .record{animation:reveal-product .48s ease-out}
+  @keyframes reveal-product{from{opacity:.3;transform:translateY(8px) scale(.975)}}
+}
+@media(max-width:620px){
+  .playground{padding:0 3vw 3vh}
+  .playground header{display:grid;grid-template-columns:1fr 1fr}
+  .playground header a:last-child{text-align:right}
+  .playground h1{grid-row:2;grid-column:1/-1;font-size:30px}
+  .studio{font-size:14px;padding-inline:12px}
+  .studio .switches{gap:6px}
+  .studio button{font-size:13px;padding:8px}
+  .studio .desk{font-size:12px}
+}
+@media print{.spotlight{display:none}}
+:root:not([data-theme=light]) .spotlight .studio{color-scheme:dark;--text:#fff7ee;--dim:#d8c9be;--alt:#c9ae8c}
+:root:not([data-theme=light]) .spotlight [data-app=sentineliq]{--base:#201718;--accent:#fa908d}
+:root:not([data-theme=light]) .spotlight [data-app=portfolioiq]{--base:#101f2d;--accent:#a2c9ec;--dim:#c0cdda}
+:root:not([data-theme=light]) .spotlight [data-app=fraudguard]{--base:#1a251f;--accent:#acd3a9;--dim:#c4d3c3}

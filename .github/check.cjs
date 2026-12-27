@@ -78,6 +78,10 @@ async function test(){
     const snapshot={}
     for(const width of [1440,390]){
       await p.setViewportSize({width,height:900})
+      assert.equal(await p.locator('.demo-strip a').count(),3)
+      assert(await p.locator('.demo-strip a').evaluateAll(links => links.every(a =>
+        a.getBoundingClientRect().height >= 44 && a.scrollWidth <= a.clientWidth + 1)))
+      assert(await p.locator('.film-start').isHidden())
       if(width===390){
         await p.focus('#menu')
         await p.keyboard.press('Enter')
@@ -137,6 +141,9 @@ async function test(){
       assert((await project.locator('.screen').getAttribute('href')).endsWith('-dark.png'))
       await p.keyboard.press('End')
       assert((await project.locator('.screen').getAttribute('href')).endsWith('-light.png'))
+      await slider.press('Enter')
+      assert.equal(await slider.inputValue(),'50')
+      assert.equal(await slider.getAttribute('aria-valuetext'),'50% light, 50% dark')
       await slider.fill('55')
     }
     const first = p.locator('.compare-frame').first()
@@ -160,13 +167,15 @@ async function test(){
     await p.waitForSelector('dialog[open]')
     await p.keyboard.press('Escape')
     await p.waitForSelector('dialog',{state:'hidden'})
-    for(const a of await p.locator('.project [data-demo]').all()){
+    for(const a of await p.locator('.project [data-demo], .demo-strip [data-demo]').all()){
+      console.log('Checking playback',await a.getAttribute('href'))
       await a.click()
       const video=p.locator('dialog[open] video')
       await video.waitFor()
       await p.waitForFunction(()=>{
         const player=document.querySelector('dialog[open] video')
-        if(player?.error)throw Error(player.error.message)
+        if(!player)throw Error('Player was removed during loading')
+        if(player.error)throw Error(player.error.message)
         return player?.readyState>=2
       },null,{timeout:20000}).catch(async error=>{
         console.error(await p.evaluate(()=>{
@@ -188,6 +197,84 @@ async function test(){
     await p.getByText(/Your message was sent/).waitFor()
     assert.equal(await p.inputValue('textarea'),'')
     assert.equal(requests,2)
+    for (const app of ['fraudguard','portfolioiq','sentineliq']) {
+      await p.locator('[data-try='+app+']').click()
+      await p.waitForSelector('.studio[data-app='+app+']')
+    }
+    const work = p.locator('#projects article')
+    assert.equal(await work.count(),8)
+    const demo = await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'})
+    demo.setDefaultTimeout(6000)
+    demo.on('pageerror',e=>errors.push(e.message))
+    await demo.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort())
+    for (const article of await work.all()) {
+      const shot=article.locator('.actions [data-shot]')
+      await shot.click()
+      await p.locator('dialog[open] img').evaluate(img=>img.decode())
+      await p.keyboard.press('Escape')
+      const link=article.getByRole('link',{name:/Live demo/})
+      const url=await link.evaluate(a=>a.href)
+      const slug=new URL(url).pathname.split('/')[2]
+      console.log('Exercising',slug)
+      assert((await demo.goto(url)).ok())
+      if (slug==='margin') {
+        const search=demo.getByPlaceholder('Search notes...')
+        await search.fill('test query')
+        assert.equal(await search.inputValue(),'test query')
+        await search.clear()
+        continue
+      }
+      if (slug==='forma') {
+        for(const key of ['2','+','3','Enter']) await demo.keyboard.press(key)
+        assert.equal(await demo.locator('#result').textContent(),'5')
+        continue
+      }
+      for (const width of [1280,390,320]) {
+        await demo.setViewportSize({width,height:900})
+        const reset=demo.getByRole('button',{name:/Reset/})
+        await reset.click()
+        const line=demo.locator('.readout')
+        const initial=await line.textContent()
+        if(process.env.SHOTS && width!==320)
+          await demo.screenshot({animations:'disabled',path:path.join(process.env.SHOTS,slug+width+'.png')})
+        if(slug==='aegis') {
+          for(const word of await demo.locator('.letter button').all()) await word.click()
+          assert(await demo.locator('.advice').isVisible())
+        } else if(slug==='registration') {
+          await demo.getByLabel('Year').selectOption('3')
+          await demo.getByRole('button',{name:'Register'}).click()
+          assert.match(await line.textContent(),/Registered.*Year 3/)
+        } else if(slug==='fraudguard') {
+          await demo.getByRole('button',{name:/High amount/}).click()
+          assert(await demo.getByRole('button',{name:'Review payment'}).isDisabled())
+        } else {
+          await demo.getByRole('slider').press('Home')
+          assert.equal(await demo.locator('.scrub').inputValue(),'0')
+        }
+        assert.notEqual(await line.textContent(),initial)
+        assert(await demo.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),slug+' at '+width)
+        await reset.click()
+        assert.equal(await line.textContent(),initial)
+      }
+    }
+    await demo.close()
+    await p.emulateMedia({reducedMotion:'no-preference'})
+    await p.click('.film-start')
+    for(const name of ['PortfolioIQ','SentinelIQ','FraudGuard']){
+      await p.locator('.film-chapters button',{hasText:name}).click()
+      await p.waitForFunction(name=>{
+        const current = document.querySelector('.film-chapters [aria-current="step"]')
+        const video = document.querySelector('.film-stage video')
+        if(video?.error)throw Error(video.error.message)
+        return current?.textContent===name && video?.readyState>=2
+      },name,{timeout:20000})
+    }
+    await p.keyboard.press('Escape')
+    await p.waitForSelector('.film-track',{state:'detached'})
+    assert(await p.locator('.film-start:focus').count())
+    await p.click('.film-start')
+    await p.emulateMedia({reducedMotion:'reduce'})
+    await p.waitForSelector('.film-track',{state:'detached'})
     assert.deepEqual(errors,[])
     const file=path.join(__dirname,process.platform==='linux'?'visual-baseline-linux.json':'visual-baseline.json')
     if(process.argv.includes('--record'))fs.writeFileSync(file,JSON.stringify(snapshot)+'\n')
@@ -196,7 +283,7 @@ async function test(){
       const diff=values.reduce((sum,x,i)=>sum+Math.abs(x-expected[key][i]),0)/values.length
       assert(diff<13,key+' visual drift '+diff)
     }
-    console.log('PASS headers, links, keyboard, layouts, four visual samples, demo playback and both mock deliveries')
+    console.log('PASS headers, links, keyboard, layouts, four visual samples, eight demos, screenshot dialogs, recordings and both mock deliveries')
   } finally { await browser.close() }
 }
 server.listen(0,'127.0.0.1',()=>test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close()))

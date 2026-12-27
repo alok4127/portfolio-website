@@ -63,7 +63,7 @@ if (dialog.showModal) {
     link.onclick = event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const article = link.closest('article');
+      const article = link.closest('article') || document.getElementById(link.dataset.project);
       const title = article.querySelector('h3').textContent;
       const video = link.hasAttribute('data-demo');
       const item = document.createElement(video ? 'video' : 'img');
@@ -187,6 +187,7 @@ const chapters = projects.map((project,i) => {
     slider.setAttribute('aria-valuetext',amount + '% light, ' + (100-amount) + '% dark');
     const scheme = amount >= 50 ? 'light' : 'dark';
     enlarge.href = scheme === 'light' ? light.src : dark.src;
+    frame.closest('article').querySelector('.actions [data-shot]').href = enlarge.href;
     enlarge.setAttribute('aria-label','Enlarge '+name+' '+scheme+' screenshot');
   }
   // Drag the divider directly or use the labelled range below the frame.
@@ -198,7 +199,10 @@ const chapters = projects.map((project,i) => {
   function drag(event) {
     if (!grip.hasPointerCapture(event.pointerId)) return;
     const rect = frame.getBoundingClientRect();
-    slider.value = String(Math.round(100*(event.clientX - rect.left)/rect.width));
+    if (!rect.width) return;
+    const x = event.clientX - rect.left;
+    // A small center detent helps touch users land on an even split.
+    slider.value = String(Math.abs(x - rect.width / 2) <= 6 ? 50 : Math.round(100*x/rect.width));
     position();
   }
   grip.onpointerdown = event => {
@@ -209,6 +213,17 @@ const chapters = projects.map((project,i) => {
   };
   grip.onpointermove = drag;
   grip.onpointerup = drag;
+  function center() {
+    slider.value = '50';
+    slider.dispatchEvent(new Event('input', {bubbles:true}));
+  }
+  grip.title = 'Double-click for an even split';
+  grip.ondblclick = center;
+  slider.setAttribute('aria-description','Home for dark, End for light, Enter for an even split.');
+  slider.title = 'Home for dark · End for light · Enter for an even split';
+  slider.addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); center(); }
+  });
   dark.onload = () => {
     controls.hidden = false;
     frame.classList.add('comparing');
@@ -225,7 +240,9 @@ const chapters = projects.map((project,i) => {
 function chapterPosition() {
   const work = document.querySelector('#projects').getBoundingClientRect();
   const visible = (work.top < 134 && work.bottom > innerHeight * .46) || indexPanel.contains(document.activeElement);
-  indexPanel.classList.toggle('in-work',visible);
+  const film = document.querySelector('.film-track')?.getBoundingClientRect();
+  const inFilm = film && film.top < innerHeight && film.bottom > 0;
+  indexPanel.classList.toggle('in-work',visible && !inFilm);
   const current = Math.max(0,projects.findLastIndex(el => el.getBoundingClientRect().top < innerHeight*.45));
   chapters.forEach((link,i)=>{
     if (current === i) link.setAttribute('aria-current','location');

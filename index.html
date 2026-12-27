@@ -14,6 +14,8 @@
   <link rel="icon" href="favicon.ico">
   <script src="theme-init.js"></script>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="demos/studio.css">
+  <script src="demos/studio.js" defer></script>
   <script src="script.js" defer></script>
   <script src="motion.js" defer></script>
 </head>
@@ -23,7 +25,7 @@
   <div class="wrap mast">
     <a class="brand" href="#home">Alok Ramteke<span>.</span></a>
     <nav aria-label="Main" id="nav">
-      <a href="#projects">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#resume">Résumé</a><a href="#contact">Contact</a>
+      <a href="#projects">Work</a><a href="#resume">Résumé</a><a href="#contact">Contact</a>
     </nav>
     <button id="theme" aria-label="Switch colour theme" hidden>
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -37,12 +39,11 @@
 <main class="wrap" id="main">
   <section id="home" class="hero">
     <div>
-      <p class="kicker">Full-stack developer</p>
-      <h1>Alok <em>Ramteke</em></h1>
-      <p class="lead">I build tools for tracing service failures, investigating payments and measuring investment risk.</p>
-      <p class="sub">Computer Science at SRM IST · Class of 2028</p>
-      <div class="actions"><a class="primary" href="#projects">View selected work <span>↓</span></a><a class="line" href="assets/resume/Alok-Ramteke-Resume-2026-12.pdf" download>Download résumé ↓</a></div>
-      <div class="social"><a href="https://github.com/alok4127">GitHub <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a href="https://www.linkedin.com/in/alok-ramteke-921401345/">LinkedIn <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a href="mailto:alokramteke.work@gmail.com">Email <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
+      <h1>Alok <span class="surname">Ramteke</span></h1>
+      <p class="lead">I build Java and React tools for incident response, fraud review and investment analysis.</p>
+      <p class="sub">Full-stack developer · SRM IST · Class of 2028</p>
+      <div class="actions"><a class="primary" href="#projects">Explore projects <span>↓</span></a></div>
+      <div class="social"><a href="#experience">Experience</a><a href="#about">About me</a><a href="#certifications">Certifications</a></div>
     </div>
     <figure class="portrait">
       <img src="assets/profile/profile.jpg" width="700" height="874" alt="Alok Ramteke" fetchpriority="high">
@@ -51,6 +52,20 @@
   </section>
   <section id="projects">
     <div class="heading"><h2>Selected work</h2><span class="label">01 — 03 &nbsp; / &nbsp; 2026</span></div>
+    <div class="spotlight" hidden>
+      <div class="spot-picker" role="group" aria-label="Interactive project">
+        <button type="button" data-try="sentineliq">SentinelIQ</button>
+        <button type="button" data-try="fraudguard">FraudGuard</button>
+        <button type="button" data-try="portfolioiq">PortfolioIQ</button>
+      </div>
+      <div class="studio" data-app="sentineliq"></div>
+    </div>
+    <button class="line film-start" type="button" hidden>Scroll through all three demos ↓</button>
+    <div class="demo-strip" role="group" aria-label="Play a project demo">
+      <a data-demo data-project="sentineliq" href="assets/demos/sentineliq.webm"><span class="demo-window"><img loading="lazy" alt="" src="assets/demos/sentineliq-light.png"><span aria-hidden="true">▶ 0:15</span></span><span>SentinelIQ</span></a>
+      <a data-demo data-project="fraudguard" href="assets/demos/fraudguard.webm"><span class="demo-window"><img loading="lazy" alt="" src="assets/demos/fraudguard-light.png"><span aria-hidden="true">▶ 0:14</span></span><span>FraudGuard</span></a>
+      <a data-demo data-project="portfolioiq" href="assets/demos/portfolioiq.webm"><span class="demo-window"><img loading="lazy" alt="" src="assets/demos/portfolioiq-light.png"><span aria-hidden="true">▶ 0:10</span></span><span>PortfolioIQ</span></a>
+    </div>
     <aside class="work-index" aria-label="Project index" hidden>
       <button type="button" class="index-toggle" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="chapter-links">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
@@ -64,7 +79,7 @@
         <h3>SentinelIQ</h3>
         <p>I built SentinelIQ to trace a slow request back to the services involved. It turns incoming telemetry into a searchable event stream and groups related failures into incidents.</p>
         <p class="stack">Spring Boot · React · TypeScript · Server-Sent Events</p>
-        <div class="actions"><a class="watch" href="assets/demos/sentineliq.webm" data-demo>▶ &nbsp; Watch demo</a><a class="line" href="https://github.com/alok4127/SentinelIQ">Source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
+        <div class="actions"><a class="watch" href="demos/sentineliq/">Live demo ↗</a><a class="line" data-shot href="assets/demos/sentineliq-light.png">Screenshot</a><a class="line" href="assets/demos/sentineliq.webm" data-demo>Recording</a><a class="line" href="https://github.com/alok4127/SentinelIQ">Source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
         <details><summary>Engineering notes</summary><h4>When should the dashboard refresh?</h4><p>I used one Server-Sent Events connection per tab to announce new arrivals and refresh charts after processing. During a local failure drill, the ingestion API accepted 144 simulated events in 18 batches. HTTP and Kafka share an event ID check to prevent duplicate processing.</p><a class="line" href="#sentineliq">Project permalink</a></details>
       </div>
       <figure>
@@ -85,7 +100,7 @@
         <h3>FraudGuard</h3>
         <p>A flagged payment needs an explanation. I built a console where an analyst can inspect the rules behind a score, open the linked case and record a decision.</p>
         <p class="stack">Java · Spring Boot · React · TypeScript</p>
-        <div class="actions"><a class="watch" href="assets/demos/fraudguard.webm" data-demo>▶ &nbsp; Watch demo</a><a class="line" href="https://github.com/alok4127/Fraudguard">Source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
+        <div class="actions"><a class="watch" href="demos/fraudguard/">Live demo ↗</a><a class="line" data-shot href="assets/demos/fraudguard-light.png">Screenshot</a><a class="line" href="assets/demos/fraudguard.webm" data-demo>Recording</a><a class="line" href="https://github.com/alok4127/Fraudguard">Source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
         <details><summary>Engineering notes</summary><h4>How well did the rules flag fraud?</h4><p>I used 560 synthetic payments to choose a review threshold, then tested it on 240 separate payments. FraudGuard flagged 43 of 51 fraud cases and raised 16 false alarms. That gives 84.3% recall and 72.9% precision on this test set.</p><p>In the demo, a simulated $8,900 payment scores 92 out of 100. The console shows how the amount, recent payment activity and device change contributed to that score.</p><a class="line" href="#fraudguard">Project permalink</a></details>
       </div>
       <figure>
@@ -106,7 +121,7 @@
         <h3>PortfolioIQ</h3>
         <p>I built a workspace for comparing a portfolio with a benchmark. It connects individual holdings to performance, risk and allocation, with a dated report you can export.</p>
         <p class="stack">React · TypeScript · Spring Boot · SQL</p>
-        <div class="actions"><a class="watch" href="assets/demos/portfolioiq.webm" data-demo>▶ &nbsp; Watch demo</a><a class="line" href="https://github.com/alok4127/PortfolioIQ">Source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
+        <div class="actions"><a class="watch" href="demos/portfolioiq/">Live demo ↗</a><a class="line" data-shot href="assets/demos/portfolioiq-light.png">Screenshot</a><a class="line" href="assets/demos/portfolioiq.webm" data-demo>Recording</a><a class="line" href="https://github.com/alok4127/PortfolioIQ">Source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
         <details><summary>Engineering notes</summary><h4>How do you keep a comparison reproducible?</h4><p>The demo compares portfolio and benchmark returns across 237 matching dates. You can inspect the underlying values and save a valuation that stays fixed when holdings change. A GitHub Actions workflow runs frontend tests, Maven verification and a PostgreSQL smoke test.</p><a class="line" href="#portfolioiq">Project permalink</a></details>
       </div>
       <figure>
@@ -121,17 +136,17 @@
         <figcaption>Fictional holdings and historical teaching data. The demo moves from Core Growth to holdings, performance, risk and allocation.</figcaption>
       </figure>
     </article>
-    <details class="archive">
+    <details class="archive" open>
       <summary>More work</summary>
       <article>
         <h3>Artha</h3><p>React · TypeScript · Node.js · SQLite</p>
         <p class="caption">Compare daily spending across months, find the largest expense day and check how much is left for savings goals.</p>
-        <div class="actions"><a class="line" href="https://github.com/alok4127/Artha">Artha source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
+        <div class="actions"><a class="watch" href="demos/artha/">Live demo ↗</a><a class="line" data-shot href="assets/demos/artha.png">Screenshot</a><a class="line" href="https://github.com/alok4127/Artha">Artha source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
       </article>
       <article>
         <h3>Aegis</h3><p>React · TypeScript · ONNX Runtime Web</p>
         <p class="caption">Check a suspicious message on your device and see which phrases ask for a secret code or pressure you to act.</p>
-        <div class="actions"><a class="line" href="https://github.com/alok4127/Aegis">Aegis source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
+        <div class="actions"><a class="watch" href="demos/aegis/">Live demo ↗</a><a class="line" data-shot href="assets/demos/aegis.png">Screenshot</a><a class="line" href="https://github.com/alok4127/Aegis">Aegis source code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
       </article>
       <article>
         <h3>Margin — Personal Notebook</h3><p>React · Express · MongoDB</p><p class="caption">A focused notes workspace with search, tags, pinning, archiving and light/dark appearances. The interactive demo saves changes in your browser, independently of the full-stack API.</p>
@@ -139,7 +154,7 @@
       </article>
       <article>
         <h3>Student Registration</h3><p>Java Swing · JDBC · MySQL</p><p class="caption">Form walkthrough. Sample details are entered and cleared without writing to MySQL.</p>
-        <div class="actions"><a class="line" data-demo href="assets/demos/registration.webm">Play clip</a><a class="line" data-shot href="assets/demos/registration.webp">Screenshot</a><a class="line" href="https://github.com/alok4127/Student-Registration-System-">Code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
+        <div class="actions"><a class="watch" href="demos/registration/">Live demo ↗</a><a class="line" data-demo href="assets/demos/registration.webm">Play clip</a><a class="line" data-shot href="assets/demos/registration.webp">Screenshot</a><a class="line" href="https://github.com/alok4127/Student-Registration-System-">Code <svg width="0.85em" height="0.85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
       </article>
       <article id="forma-calculator">
         <h3>Forma Calculator</h3><p>Java Swing · JavaScript</p><p class="caption">Compact desktop scientific calculator with expression parsing, degrees and radians, memory and automated tests. The interactive browser companion reproduces its keypad and core functions.</p>
