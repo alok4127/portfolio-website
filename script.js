@@ -6,6 +6,13 @@ const theme = document.querySelector('#theme');
 root.classList.add('js');
 menu.hidden = theme.hidden = false;
 
+// The résumé links directly to the four course records.
+function revealCourses() {
+  if (location.hash === '#prompting') document.getElementById('prompting').open = true;
+}
+revealCourses();
+window.addEventListener('hashchange', revealCourses);
+
 function displayTheme() {
   const light = root.dataset.theme === 'light';
   theme.setAttribute('aria-label', light ? 'Use dark theme' : 'Use light theme');

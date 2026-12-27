@@ -63,7 +63,11 @@ async function test(){
     })
     for(const asset of new Set(bad)){assert(!asset.startsWith('#'),asset);assert((await fetch(base+asset,{method:'HEAD'})).ok,asset)}
     const credentials=p.locator('#certifications a')
-    assert.equal(await credentials.count(),4)
+    assert.equal(await credentials.count(),9)
+    assert.equal(await p.locator('#certifications a[href="https://aiskillhouse.iict.org/"]').count(),1)
+    const courses=p.locator('#prompting a[href^="https://coursera.org/verify/"]')
+    assert.equal(await courses.count(),4)
+    assert.equal(new Set(await courses.evaluateAll(nodes=>nodes.map(n=>n.href))).size,4)
     assert.equal(await p.locator('#certifications a[href^="https://www.credly.com/badges/"]').count(),3)
     assert.equal(await p.locator('#certifications a[href="assets/credentials/vertex-ai.png"]').count(),1)
     const resumeUrl=await p.locator('#resume a[download]').getAttribute('href')
