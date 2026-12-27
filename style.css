@@ -85,6 +85,13 @@ details p{margin:10px 0;font-size:15px}
 #about dl{row-gap:0}
 #about dt,#about dd{padding:10px 0;border-top:1px solid var(--rule)}
 #about details{margin-top:0}
+#certifications{margin-top:40px}
+.credentials{list-style:none;margin:0;padding:0}
+.credentials li{border-top:1px solid var(--rule)}
+.credentials a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;font-weight:600;line-height:1.4}
+.credentials small{display:block;margin-top:4px;color:var(--muted);font-size:14px;font-weight:400}
+.credentials a span:last-child{flex:none;color:var(--red);font-size:14px}
+.credentials a:hover span:last-child,.credentials a:focus-visible span:last-child{text-decoration:underline;text-underline-offset:4px}
 @media(min-width:781px){
   #about{grid-template-columns:41% 1fr;column-gap:7%}
   #about h3{margin-top:10px}

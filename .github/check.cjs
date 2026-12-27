@@ -62,6 +62,15 @@ async function test(){
       return bad
     })
     for(const asset of new Set(bad)){assert(!asset.startsWith('#'),asset);assert((await fetch(base+asset,{method:'HEAD'})).ok,asset)}
+    const credentials=p.locator('#certifications a')
+    assert.equal(await credentials.count(),4)
+    assert.equal(await p.locator('#certifications a[href^="https://www.credly.com/badges/"]').count(),3)
+    assert.equal(await p.locator('#certifications a[href="assets/credentials/vertex-ai.png"]').count(),1)
+    const resumeUrl=await p.locator('#resume a[download]').getAttribute('href')
+    assert.equal(await p.locator('#resume a.primary').getAttribute('href'),resumeUrl)
+    const resume=fs.readFileSync(path.join(root,resumeUrl))
+    assert.equal(resume.subarray(0,5).toString(),'%PDF-')
+    assert(resume.equals(fs.readFileSync(path.join(root,'assets/resume/AlokRamteke_Resume.pdf'))),'Resume copies differ')
     const snapshot={}
     for(const width of [1440,390]){
       await p.setViewportSize({width,height:900})
