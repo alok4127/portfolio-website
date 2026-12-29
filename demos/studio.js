@@ -17,8 +17,8 @@
   }
   function head(title, intro) {
     const bar = el('div', '', stage, 'desk')
-    el('span', 'Interactive demo  /  Sample data', bar)
-    button('Reset ↺', bar, () => {
+    el('span', 'Try the demo with sample data', bar)
+    button('Reset', bar, () => {
       render(stage.dataset.app)
       stage.querySelector('button').focus({preventScroll:true})
     })
@@ -80,9 +80,9 @@
     for(const i of [0,Math.floor(last/2),last]) el('span',label(i),ticks)
     const line = report()
     const row = controls()
-    const prev = button('← Earlier',row,()=>show(Number(slider.value)-1))
-    button(latency?'Find peak':spending?'Largest expense':'Biggest dip',row,()=>show(latency?peak:spending?expenses.indexOf(Math.max(...expenses)):values.indexOf(Math.min(...values))))
-    const next = button('Later →',row,()=>show(Number(slider.value)+1))
+    const prev = button('Earlier',row,()=>show(Number(slider.value)-1))
+    button(latency?'Find peak':spending?'Largest expense':'Lowest return',row,()=>show(latency?peak:spending?expenses.indexOf(Math.max(...expenses)):values.indexOf(Math.min(...values))))
+    const next = button('Later',row,()=>show(Number(slider.value)+1))
     function show(i) {
       i = Math.max(0,Math.min(last,i))
       const v = values[i]
@@ -94,10 +94,10 @@
       point.style.left=i*100/last+'%'
       point.style.top=y(v)/2+'%'
       amount.textContent=latency?v+' ms':spending?money(30000-v):(v>0?'+':'')+v+'%'
-      legend.textContent=label(i)+'  ·  '+(latency?'P95 latency':spending?'Remaining':'Portfolio return')
-      line.textContent=latency?(v>200?'Target exceeded by '+(v-200)+' ms':'Within target by '+(200-v)+' ms')+'  ·  Checkout API':
-        spending?money(expenses[i])+' spent today  ·  '+money(v)+' total  ·  Dashed line = even daily spend':
-        'Benchmark '+benchmark[i]+'%  ·  '+(v===benchmark[i]?'Level with benchmark':
+      legend.textContent=(latency?'P95 latency at ':spending?'Remaining on ':'Portfolio return for ')+label(i)
+      line.textContent=latency?'Checkout API '+(v>200?'exceeded the target by '+(v-200)+' ms':'was within target by '+(200-v)+' ms'):
+        spending?money(expenses[i])+' spent today, '+money(v)+' in total. The dashed line shows even daily spending.':
+        'Benchmark '+benchmark[i]+'%. '+(v===benchmark[i]?'Level with benchmark':
           Math.abs(v-benchmark[i])+' percentage point'+(Math.abs(v-benchmark[i])===1?' ':'s ')+(v>benchmark[i]?'ahead':'behind'))
       slider.setAttribute('aria-valuetext',legend.textContent+' '+amount.textContent)
     }
@@ -131,14 +131,14 @@
     })
     const line = report()
     const review = button('Review payment',controls(),()=>{
-      line.textContent = 'Case opened  ·  '+score.textContent+' points  ·  Confirm the payment with the account holder.'
+      line.textContent = 'Case opened at '+score.textContent+' points. Confirm the payment with the account holder.'
       review.disabled=true
     })
     function update() {
       const n = buttons.reduce((sum,b,i)=>sum+(b.getAttribute('aria-pressed')==='true'?signals[i][1]:0),0)
       arc.setAttribute('stroke-dashoffset',100-n)
       score.textContent=n
-      line.textContent=n+' points  ·  '+(n>=60?'Flagged for review':'Below the 60-point review threshold')
+      line.textContent=n+' points. '+(n>=60?'Flagged for review':'Below the 60-point review threshold')
       review.disabled=n<60
     }
     update()
@@ -158,7 +158,7 @@
       const clue=button(word,letter,()=>{
         found.add(i)
         clue.setAttribute('aria-pressed','true')
-        line.textContent=found.size+' of 3 clues found  ·  '+why
+        line.textContent=found.size+' of 3 clues found. '+why
         if(found.size===3) end.hidden=false
       })
       clue.setAttribute('aria-pressed','false')
@@ -183,11 +183,11 @@
     const year=select('Year',['1','2','3','4'])
     const line=report()
     const submit=button('Register',controls(),()=>{
-      line.textContent='Registered in this demo  ·  '+branch.value+'  ·  Year '+year.value
+      line.textContent='Registered in this demo for '+branch.value+', year '+year.value
       submit.disabled=true
     })
     function preview() {
-      line.textContent='Draft  ·  '+branch.value+'  ·  Year '+year.value
+      line.textContent='Draft for '+branch.value+', year '+year.value
       submit.disabled=false
     }
     preview()

@@ -124,10 +124,13 @@ async function test(){
     await p.locator('#projects').evaluate(el=>el.scrollIntoView())
     const indexToggle=p.locator('.index-toggle')
     await indexToggle.waitFor()
-    const labels = await p.locator('#chapter-links a').evaluateAll(links =>
-      links.map(link => [link.firstChild.textContent, link.getAttribute('aria-label')]))
-    assert.equal(labels.length, 3)
-    for (const [number, name] of labels) assert(name.startsWith(number+' '))
+    const chapters = await p.locator('#chapter-links a').evaluateAll(links =>
+      links.map(link => [link.hash, link.getAttribute('aria-label'), link.firstChild.textContent]))
+    const titles = await p.locator('.project').evaluateAll(items =>
+      items.map(item => ['#'+item.id, item.querySelector('h3').textContent]))
+    assert.equal(chapters.length, 3)
+    assert.deepEqual(chapters.map(([hash, name]) => [hash, name]), titles)
+    for (const [, name, initials] of chapters) assert.equal(initials, name.replace(/[^A-Z]/g,''))
     await indexToggle.focus()
     await p.keyboard.press('Enter')
     assert.equal(await indexToggle.getAttribute('aria-expanded'),'false')
@@ -243,7 +246,7 @@ async function test(){
         } else if(slug==='registration') {
           await demo.getByLabel('Year').selectOption('3')
           await demo.getByRole('button',{name:'Register'}).click()
-          assert.match(await line.textContent(),/Registered.*Year 3/)
+          assert.equal(await line.textContent(),'Registered in this demo for CSE (Core), year 3')
         } else if(slug==='fraudguard') {
           await demo.getByRole('button',{name:/High amount/}).click()
           assert(await demo.getByRole('button',{name:'Review payment'}).isDisabled())
@@ -279,9 +282,15 @@ async function test(){
     const file=path.join(__dirname,process.platform==='linux'?'visual-baseline-linux.json':'visual-baseline.json')
     if(process.argv.includes('--record'))fs.writeFileSync(file,JSON.stringify(snapshot)+'\n')
     const expected=JSON.parse(fs.readFileSync(file))
+    const drift = []
     for(const [key,values] of Object.entries(snapshot)){
       const diff=values.reduce((sum,x,i)=>sum+Math.abs(x-expected[key][i]),0)/values.length
-      assert(diff<13,key+' visual drift '+diff)
+      if (!(diff < 13)) drift.push(key+' visual drift '+diff)
+    }
+    if (drift.length) {
+      // Report all four 12 by 10 colour samples together for visual review.
+      console.log('Visual samples '+JSON.stringify(snapshot))
+      assert.fail(drift.join(', '))
     }
     console.log('PASS headers, links, keyboard, layouts, four visual samples, eight demos, screenshot dialogs, recordings and both mock deliveries')
   } finally { await browser.close() }

@@ -147,7 +147,7 @@ const indexToggle = indexPanel.querySelector('button');
 function setIndex(compact) {
   const name = compact ? 'Expand sidebar' : 'Collapse sidebar';
   indexToggle.setAttribute('aria-expanded', String(!compact));
-  indexToggle.setAttribute('aria-label', 'Projects · '+name);
+  indexToggle.setAttribute('aria-label', 'Projects, '+name);
   indexToggle.title = name;
   indexPanel.classList.toggle('compact',compact);
 }
@@ -160,15 +160,14 @@ indexToggle.onclick = () => {
   setIndex(compact);
   try { localStorage.setItem('portfolio.index',compact ? 'compact' : 'open'); } catch {}
 };
-const chapters = projects.map((project,i) => {
+const chapters = projects.map(project => {
   const name = project.querySelector('h3').textContent;
   const link = document.createElement('a');
   const text = document.createElement('span');
   link.href = '#' + project.id;
   link.title = name;
-  const number = String(i+1).padStart(2,'0');
-  link.setAttribute('aria-label',number+' '+name);
-  link.textContent = number;
+  link.setAttribute('aria-label',name);
+  link.textContent = name.replace(/[^A-Z]/g,'') || name.slice(0,2);
   text.textContent = name;
   link.append(text);
   indexPanel.querySelector('#chapter-links').append(link);
@@ -220,7 +219,7 @@ const chapters = projects.map((project,i) => {
   grip.title = 'Double-click for an even split';
   grip.ondblclick = center;
   slider.setAttribute('aria-description','Home for dark, End for light, Enter for an even split.');
-  slider.title = 'Home for dark · End for light · Enter for an even split';
+  slider.title = 'Home for dark, End for light, Enter for an even split';
   slider.addEventListener('keydown', event => {
     if (event.key === 'Enter') { event.preventDefault(); center(); }
   });

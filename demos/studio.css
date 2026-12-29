@@ -2,7 +2,7 @@
 .playground header,.studio .desk,.studio .ticks{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .playground header,.playground .studio{max-width:1120px;margin:auto}
 .playground header{padding:3vh 0}
-.playground h1{font:normal clamp(22px,3vw,38px)/1.1 Georgia,serif;margin:0;letter-spacing:-.035em;text-align:center}
+.playground h1{font:normal clamp(22px,3vw,38px)/1.1 Georgia,serif;margin:0;letter-spacing:-.021em;text-align:center}
 .playground a{font-size:14px;color:inherit;text-underline-offset:4px}
 .playground:has([data-app=aegis]){background:#171717;color:#fafafa}
 .spot-picker{display:flex;gap:clamp(10px,3vw,40px);justify-content:center;margin:12px 0}
@@ -24,10 +24,10 @@
 .studio button:disabled{opacity:.48;cursor:default}
 .studio :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .studio .desk button{font-size:13px;padding:0 6px;border:0;white-space:nowrap;color:inherit}
-.studio h2{font:400 clamp(30px,4vw,56px)/1.09 Georgia,serif;letter-spacing:-.035em;color:inherit;margin:30px 0 10px}
+.studio h2{font:400 clamp(30px,4vw,56px)/1.09 Georgia,serif;letter-spacing:-.021em;color:inherit;margin:30px 0 10px}
 .studio .hint,.studio .ticks,.studio .result span{color:var(--dim)}
 .studio .result{display:grid;margin:18px 0 12px;gap:4px}
-.studio strong{color:var(--accent);font:normal clamp(48px,6vw,84px)/1.08 Georgia,serif;letter-spacing:-.04em}
+.studio strong{color:var(--accent);font:550 clamp(45px,5.4vw,78px)/1.12 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .studio .plot{width:calc(100% - 18px);height:clamp(148px,22vh,242px);position:relative;cursor:crosshair;touch-action:pan-y}
 .studio svg{width:100%;height:100%;display:block;overflow:visible;position:absolute;inset:0;color:var(--accent)}
 .studio .ruler{stroke:currentColor;opacity:.15}
@@ -45,9 +45,9 @@
 .studio .letter,.studio .record{max-width:680px;margin:40px auto 10px;text-align:left;font:normal clamp(27px,4vw,44px)/1.45 Georgia,serif}
 .studio .letter button{font:inherit;padding:0 4px;border:0;border-bottom:1px dashed currentColor;border-radius:0}
 .studio .advice{border-top:1px solid var(--dim);padding-top:20px}
-.studio .record{display:grid;width:100%;padding:clamp(16px,4vw,40px);border-left:6px solid var(--accent);background:white;box-shadow:0 14px 34px #14385b12;gap:16px}
+.studio .record{display:grid;width:100%;padding:clamp(16px,4vw,40px);border:1px solid #14385b30;background:white;box-shadow:0 14px 34px #14385b12;gap:16px}
 .studio .record strong{font-size:clamp(28px,5vw,54px)}
-.studio .record small{font:14px monospace;letter-spacing:.1em}
+.studio .record small{font:600 14px system-ui,sans-serif}
 .studio .record label{display:grid;grid-template-columns:30% 70%;align-items:center;color:var(--dim);font:16px system-ui}
 @media(prefers-reduced-motion:no-preference){
   .studio .trace{stroke-dasharray:1;animation:draw-line .9s ease-out}

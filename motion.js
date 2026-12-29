@@ -142,7 +142,7 @@
         player.preload = 'auto';
         player.poster = demos[at].querySelector('img').src;
         player.setAttribute('aria-hidden','true');
-        label.textContent = (at+1)+' / '+demos.length+' · '+names[at];
+        label.textContent = names[at]+' ('+(at+1)+' of '+demos.length+')';
         [...chapters.children].forEach((button,i) => {
           if (i === at) button.setAttribute('aria-current','step');
           else button.removeAttribute('aria-current');

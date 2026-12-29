@@ -1,17 +1,25 @@
 *{box-sizing:border-box}
 :root{
   color-scheme:dark;
-  --paper:#121211;--ink:#f6f2e9;--body:#c8c5bf;--muted:#aca8a0;--rule:#3b3935;
+  --paper:#121211;--intro-tint:#46140f;--ink:#f6f2e9;--body:#c8c5bf;--muted:#aca8a0;--rule:#3b3935;
   --red:#f46552;--button:#b83427;--surface:#1b1a18;--hover:#d24835;
   --serif:Georgia,'Times New Roman',serif;
 }
 :root[data-theme=light]{
   color-scheme:light;
-  --paper:#faf8f2;--ink:#201d1b;--body:#413e39;--muted:#635f58;--rule:#d6cfc4;
+  --paper:#faf8f2;--intro-tint:#e6b8ad;--ink:#201d1b;--body:#413e39;--muted:#635f58;--rule:#d6cfc4;
   --red:#b02e22;--surface:#f0ebe2;
 }
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--paper);color:var(--body);font:16px/1.65 'Segoe UI',Arial,sans-serif}
+@media screen {
+  body {
+    background-image:linear-gradient(0deg,var(--paper),transparent 22%),
+                     linear-gradient(110deg,var(--paper) 21%,var(--intro-tint) 104%);
+    background-size:100% 735px;
+    background-repeat:no-repeat;
+  }
+}
 .wrap{width:min(1140px,89%);margin:auto}
 a,button,summary{color:var(--ink);cursor:pointer;text-decoration:none;transition:color .2s,background .2s,border-color .2s}
 button{background:none;padding:0;border:0;font:inherit}
@@ -22,7 +30,7 @@ a:hover,button:hover,summary:hover,nav a[aria-current],.brand span,em,.surname{c
 header{position:sticky;top:0;background:var(--paper);z-index:3;border-bottom:1px solid var(--rule)}
 .mast,nav,.actions,.social,footer,.heading,.bar,.portrait figcaption{display:flex;align-items:center}
 .mast{min-height:74px;gap:32px}
-.brand{font:bold 26px var(--serif);letter-spacing:-1px;margin-right:auto}
+.brand{font:bold 26px var(--serif);letter-spacing:-.025em;margin-right:auto}
 nav{gap:clamp(18px,3vw,40px)}
 nav a,.actions,.social,#menu,#copy,.line,footer,.bar button{font-size:14px;font-weight:600}
 #menu{display:none}
@@ -32,15 +40,15 @@ nav a,.actions,.social,#menu,#copy,.line,footer,.bar button{font-size:14px;font-
 #theme:hover{border-color:var(--red)}
 section{border-bottom:1px solid var(--rule);padding:70px 0}
 h1,h2,h3,h4,p,figure,dl,dd{margin:0}
-h1,h2,h3{font:normal 1em/1.04 var(--serif);color:var(--ink);letter-spacing:-.045em}
+h1,h2,h3{font:normal 1em/1.04 var(--serif);color:var(--ink);letter-spacing:-.024em}
 h1{font-size:clamp(76px,8.2vw,110px);line-height:.98;margin:24px 0 28px}
 h2{font-size:clamp(42px,5.2vw,72px)}
 h3{font-size:36px;margin:15px 0}
 h4{color:var(--ink);font-weight:600;margin:16px 0 6px}
 .hero{display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:6%;padding:clamp(54px,6vw,86px) 0}
-.hero>div{animation:arrive .68s ease-out}
+
 @keyframes arrive{from{opacity:0;transform:translateY(12px)}}
-.kicker,.label,.stack,dt,.portrait figcaption{font:600 12px/1.6 Consolas,'Courier New',monospace;text-transform:uppercase;letter-spacing:.1em}
+.kicker,.label,.stack,dt,.portrait figcaption{font:600 14px/1.55 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
 .kicker,.label{color:var(--red)}
 .kicker:before{content:"";display:inline-block;vertical-align:middle;width:36px;height:2px;background:currentColor;margin-right:14px}
 .lead{text-wrap:balance;font:normal clamp(22px,2.2vw,30px)/1.37 var(--serif);letter-spacing:-.018em;max-width:39ch;color:var(--ink)}
@@ -196,7 +204,7 @@ header::after {content:"";position:absolute;inset:auto 0 -1px;height:2px;backgro
 .work-index,.work-index .index-toggle span{display:none}
 @media(min-width:1280px) {
   .work-index.in-work:not([hidden]){position:fixed;display:block;left:12px;top:40vh;z-index:2;background:var(--paper);color:var(--ink);border-left:1px solid var(--rule)}
-  .work-index :is(button,a){display:flex;align-items:center;justify-content:center;width:42px;height:40px;font:600 13px Consolas,monospace}
+  .work-index :is(button,a){display:flex;align-items:center;justify-content:center;width:42px;height:40px;font:600 13px/1.4 'Segoe UI',Arial,sans-serif}
   .work-index a[aria-current]{box-shadow:inset 2px 0 var(--red);color:var(--red);background:var(--surface)}
   .work-index .index-toggle{background:var(--surface);border-radius:6px}
   .work-index.compact svg{transform:rotate(180deg)}
@@ -241,7 +249,7 @@ background:var(--ink);color:var(--paper);font-size:22px;line-height:1;box-shadow
  .work-index .index-toggle{display:flex;align-items:center;gap:6px;width:auto;padding:0 6px}
  .work-index .index-toggle span{display:inline;font:600 14px var(--sans,system-ui)}
  .work-index #chapter-links{display:flex}
- .work-index a,.work-index button{display:grid;place-items:center;width:42px;height:42px;font:600 14px Consolas,monospace}
+ .work-index a,.work-index button{display:grid;place-items:center;width:42px;height:42px;font:600 14px/1.4 'Segoe UI',Arial,sans-serif}
  .work-index.compact #chapter-links,.work-index a span{display:none}
  .work-index:not(.compact) svg{transform:rotate(180deg)}
  .work-index a[aria-current]{color:var(--red);box-shadow:inset 0 -3px var(--red);background:var(--surface)}
@@ -251,7 +259,7 @@ background:var(--ink);color:var(--paper);font-size:22px;line-height:1;box-shadow
 @media(prefers-reduced-motion:no-preference){
  @keyframes typeSet{from{clip-path:inset(0 0 96%);transform:translateY(24px)}to{clip-path:inset(-8%);transform:none}}
  @keyframes develop{from{clip-path:inset(0 0 15%);transform:translateY(12px)}to{clip-path:inset(0);transform:none}}
- .hero>div>*{animation:typeSet .83s cubic-bezier(.17,.83,.22,1) backwards}
+ .hero>div>h1{animation:typeSet .83s cubic-bezier(.17,.83,.22,1) backwards}
  .hero h1{animation-delay:.09s}
  .hero .lead{animation-delay:.2s}
  .hero .sub{animation-delay:.29s}
@@ -301,3 +309,13 @@ background:var(--ink);color:var(--paper);font-size:22px;line-height:1;box-shadow
  .demo-window:has(video):after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--red);transform-origin:left;transform:scaleX(var(--played,0))}
  .demo-window:has(video) span{z-index:1}
 }
+/* The name and portrait carry the identity. Keep the work and contact details immediately readable. */
+.hero .portrait figcaption span::before{content:none}
+.hero .portrait figcaption,.project-copy .stack{
+  font:500 .9rem/1.55 'Segoe UI',Arial,sans-serif;letter-spacing:normal;text-transform:none
+}
+.hero .portrait figcaption{flex-wrap:wrap;gap:.3rem .8rem}
+.hero .lead{font-family:inherit;font-size:clamp(20px,1.65vw,25px);line-height:1.48;letter-spacing:normal;max-width:44ch}
+.hero h1{letter-spacing:-.028em}
+#recordings{scroll-margin-top:6rem}
+@media(max-width:600px){.hero .demo-jump{display:none}}
