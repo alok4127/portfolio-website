@@ -4,7 +4,6 @@
 .playground header{padding:3vh 0}
 .playground h1{font:normal clamp(22px,3vw,38px)/1.1 Georgia,serif;margin:0;letter-spacing:-.021em;text-align:center}
 .playground a{font-size:14px;color:inherit;text-underline-offset:4px}
-.playground:has([data-app=aegis]){background:#171717;color:#fafafa}
 .spot-picker{display:flex;gap:clamp(10px,3vw,40px);justify-content:center;margin:12px 0}
 .spot-picker button{border-bottom:2px solid transparent;padding:12px 0;font:600 clamp(12px,2vw,16px)/1.35 system-ui,sans-serif;color:var(--body)}
 .spot-picker button[aria-pressed=true]{border-color:currentColor;color:var(--red)}
@@ -13,14 +12,10 @@
   display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 clamp(16px,5vw,84px) 32px;
   background:var(--base);color:var(--text);border:1px solid color-mix(in srgb,var(--text) 16%,transparent);
   font:15px/1.5 system-ui,sans-serif;text-align:center;isolation:isolate;color-scheme:light;border-radius:10px}
-.studio[data-app=portfolioiq]{--text:#102640;--accent:#173c64;--dim:#46566b;--alt:#895d23}
-.studio[data-app=fraudguard]{--base:#edf3e9;--text:#1d3026;--accent:#316344;--dim:#46564b}
-.studio[data-app=artha]{--base:#f6f6ed;--text:#213d33;--accent:#245843;--dim:#516052;--alt:#8e5d25}
-.studio[data-app=aegis]{--base:#222;--text:#fff;--accent:#eee;--dim:#ccc;color-scheme:dark}
 .studio[data-app=registration]{--base:#f1f4f6;--text:#203248;--accent:#275582;--dim:#47576a}
 .studio .desk{width:100%;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 20%,transparent);color:var(--dim);font-size:13px;font-weight:550;text-align:left}
 .studio button,.studio select{font:600 14px/1.3 system-ui,sans-serif;min-height:44px;padding:10px 16px;border:1px solid color-mix(in srgb,var(--text) 42%,transparent);border-radius:6px;color:var(--text);background:transparent;cursor:pointer}
-.studio button:is(:hover,[aria-pressed=true]):enabled{background:var(--accent);color:var(--base)}
+.studio button:is(:hover,[aria-pressed=true]):enabled{background:var(--selected,var(--accent));color:var(--on-selected,var(--base))}
 .studio button:disabled{opacity:.48;cursor:default}
 .studio :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .studio .desk button{font-size:13px;padding:0 6px;border:0;white-space:nowrap;color:inherit}
@@ -67,7 +62,63 @@
   .studio .desk{font-size:12px}
 }
 @media print{.spotlight{display:none}}
-:root:not([data-theme=light]) .spotlight .studio{color-scheme:dark;--text:#fff7ee;--dim:#d8c9be;--alt:#c9ae8c}
-:root:not([data-theme=light]) .spotlight [data-app=sentineliq]{--base:#201718;--accent:#fa908d}
-:root:not([data-theme=light]) .spotlight [data-app=portfolioiq]{--base:#101f2d;--accent:#a2c9ec;--dim:#c0cdda}
-:root:not([data-theme=light]) .spotlight [data-app=fraudguard]{--base:#1a251f;--accent:#acd3a9;--dim:#c4d3c3}
+
+/* Each embedded study and its standalone page share one palette. */
+:is(.playground:has([data-app=sentineliq]),.studio[data-app=sentineliq]){
+  --base:#f5f1e7;--wash:#efd9cf;--text:#372625;--dim:#635653;--accent:#a42126;--alt:#895849;
+  --band:linear-gradient(105deg,#af2629,#68171d);--on-band:#fff8ee
+}
+:is(.playground:has([data-app=portfolioiq]),.studio[data-app=portfolioiq]){
+  --base:#f5f1e7;--wash:#e6ddc7;--text:#102640;--dim:#46566b;--accent:#173c64;--alt:#895d23;
+  --band:linear-gradient(105deg,#060f18,#1f466d);--on-band:#fffaf0;--selected:#e8ddb6;--on-selected:#102640
+}
+:is(.playground:has([data-app=fraudguard]),.studio[data-app=fraudguard]){
+  --base:#f7f8f6;--wash:#b7cfb4;--text:#243427;--dim:#46564b;--accent:#316344;
+  --band:linear-gradient(110deg,#eef4e9,#b7cfb4);--on-band:#243427
+}
+:is(.playground:has([data-app=artha]),.studio[data-app=artha]){
+  --base:#f3f4eb;--wash:#a7cfbc;--text:#213d33;--dim:#46564b;--accent:#245843;--alt:#885528;
+  --band:linear-gradient(110deg,#32634c,#13261d);--on-band:#f3f4eb;--selected:#f2b49f;--on-selected:#1a2a20
+}
+:is(.playground:has([data-app=aegis]),.studio[data-app=aegis]){
+  --base:#fff;--wash:#d2d2d2;--text:#191919;--dim:#525252;--accent:#191919;
+  --band:linear-gradient(110deg,#f6f6f6,#dcdcdc);--on-band:#191919
+}
+:root:not([data-theme=light]) .studio:not([data-app=registration]){color-scheme:dark}
+:root:not([data-theme=light]) :is(.playground:has([data-app=sentineliq]),.studio[data-app=sentineliq]){
+  --base:#191516;--wash:#341e20;--text:#fff7ee;--dim:#d8c9be;--accent:#f2a5a0;--alt:#dfb488;
+  --band:linear-gradient(105deg,#78232b,#321217)
+}
+:root:not([data-theme=light]) :is(.playground:has([data-app=portfolioiq]),.studio[data-app=portfolioiq]){
+  --base:#101b25;--wash:#1c3142;--text:#edf4fb;--dim:#c0cdda;--accent:#a2c9ec;--alt:#dfbd82;
+  --band:linear-gradient(105deg,#08131f,#28455e);--selected:#e3d9b7
+}
+:root:not([data-theme=light]) :is(.playground:has([data-app=fraudguard]),.studio[data-app=fraudguard]){
+  --base:#101311;--wash:#263d2c;--text:#f5f8f4;--dim:#c4d3c3;--accent:#b1d6b4;
+  --band:linear-gradient(110deg,#273f2b,#19281c);--on-band:#eff8ea
+}
+:root:not([data-theme=light]) :is(.playground:has([data-app=artha]),.studio[data-app=artha]){
+  --base:#13261d;--wash:#294935;--text:#f3f4eb;--dim:#cadacc;--accent:#b5dec6;--alt:#e7b39d;
+  --band:linear-gradient(110deg,#193126,#294935)
+}
+:root:not([data-theme=light]) :is(.playground:has([data-app=aegis]),.studio[data-app=aegis]){
+  --base:#121212;--wash:#303030;--text:#fafafa;--dim:#ccc;--accent:#eee;
+  --band:linear-gradient(105deg,#282828,#121212);--on-band:#fafafa
+}
+.playground:has(.studio:not([data-app=registration])){padding-inline:5vw;box-sizing:border-box;min-height:100svh;background:linear-gradient(138deg,var(--wash),var(--base) 68%);color:var(--text)}
+.playground:has(.studio:not([data-app=registration])) header{display:grid;max-width:none;align-items:center;grid-template-columns:1fr auto 1fr;gap:10px;padding:20px max(5vw,calc(50vw - 560px));margin:0 -5vw clamp(18px,4vh,42px);background:var(--band);color:var(--on-band)}
+.playground:has(.studio:not([data-app=registration])) header a{justify-self:start}
+.playground:has(.studio:not([data-app=registration])) header a:last-child{justify-self:end}
+.playground:has(.studio:not([data-app=registration])) :is(a,button):focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.studio:not([data-app=registration]){background:linear-gradient(135deg,color-mix(in srgb,var(--wash) 50%,var(--base)),var(--base) 63%);color:var(--text)}
+.studio .tools{display:flex;gap:10px;align-items:center}
+.studio .tools button{padding-inline:9px}
+.studio .tools .appearance{border:1px solid currentColor}
+.studio[data-app=portfolioiq] .result{box-sizing:border-box;max-width:100%;padding:16px clamp(15px,4vw,52px);background:var(--band);color:var(--on-band)}
+.studio[data-app=portfolioiq] .result :is(strong,span){color:inherit}
+.studio[data-app=portfolioiq] strong{font-size:clamp(32px,5vw,72px)}
+@media(max-width:740px){
+  .playground:has(.studio:not([data-app=registration])) header{grid-template-columns:1fr 1fr;padding-block:14px}
+  .playground:has(.studio:not([data-app=registration])) h1{grid-row:2;grid-column:1/-1;font-size:30px}
+  .playground:has(.studio:not([data-app=registration])) .desk{flex-wrap:wrap;justify-content:center;text-align:center;gap:6px}
+}

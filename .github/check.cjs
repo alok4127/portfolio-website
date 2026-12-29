@@ -170,7 +170,10 @@ async function test(){
     await p.waitForSelector('dialog[open]')
     await p.keyboard.press('Escape')
     await p.waitForSelector('dialog',{state:'hidden'})
-    for(const a of await p.locator('.project [data-demo], .demo-strip [data-demo]').all()){
+    const themed = ['sentineliq','fraudguard','portfolioiq','artha','aegis']
+    const clips = themed.map(id => '#projects article [data-demo][href="assets/demos/'+id+'.webm"]')
+    for(const selector of clips) assert.equal(await p.locator(selector).count(),1,selector)
+    for(const a of await p.locator([...clips, '.demo-strip [data-demo]'].join(',')).all()){
       console.log('Checking playback',await a.getAttribute('href'))
       await a.click()
       const video=p.locator('dialog[open] video')
@@ -187,6 +190,14 @@ async function test(){
         }))
         throw error
       })
+      const duration=await video.evaluate(async v=>{
+        await v.play()
+        return v.duration
+      })
+      assert(Number.isFinite(duration) && duration > 0)
+      assert.equal(await video.evaluate(v=>v.currentSrc),await a.evaluate(el=>el.href))
+      const badge=a.locator('.demo-window span')
+      if(await badge.count()) assert.equal(await badge.textContent(),'▶ 0:'+Math.round(duration))
       await p.keyboard.press('Escape')
       await p.waitForSelector('dialog',{state:'hidden'})
     }
@@ -238,6 +249,20 @@ async function test(){
         await reset.click()
         const line=demo.locator('.readout')
         const initial=await line.textContent()
+        if(themed.includes(slug)){
+          const toggle=demo.locator('.appearance')
+          const before=await demo.getAttribute('html','data-theme')
+          const surface=()=>demo.locator('.studio').evaluate(el=>getComputedStyle(el).backgroundImage)
+          const gradient=await surface()
+          assert(gradient.includes('linear-gradient'))
+          await toggle.press('Enter')
+          assert.notEqual(await demo.getAttribute('html','data-theme'),before)
+          assert.notEqual(await surface(),gradient)
+          assert.equal(await line.textContent(),initial)
+          assert(await demo.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),slug+' alternate theme at '+width)
+          await toggle.click()
+          assert.equal(await demo.getAttribute('html','data-theme'),before)
+        }
         if(process.env.SHOTS && width!==320)
           await demo.screenshot({animations:'disabled',path:path.join(process.env.SHOTS,slug+width+'.png')})
         if(slug==='aegis') {

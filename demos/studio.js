@@ -15,13 +15,38 @@
     node.addEventListener('click', click)
     return node
   }
+  // Standalone demos inherit the portfolio preference. A local preview never
+  // changes the visitor's choice on the main site.
+  const root = document.documentElement
+  const standalone = !picker && stage.dataset.app !== 'registration'
+  if (standalone) {
+    let theme
+    try { theme = localStorage.getItem('portfolio-theme') } catch {}
+    root.dataset.theme = theme === 'light' || theme === 'dark' ? theme :
+      matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
+  function appearance(tools) {
+    const toggle = button('', tools, () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
+      sync()
+    })
+    toggle.className = 'appearance'
+    const shot = document.querySelector('.playground header a:last-child')
+    function sync() {
+      toggle.textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode'
+      if (shot) shot.href = shot.href.replace(/-(light|dark)\.png$/, '-' + root.dataset.theme + '.png')
+    }
+    sync()
+  }
   function head(title, intro) {
     const bar = el('div', '', stage, 'desk')
     el('span', 'Try the demo with sample data', bar)
-    button('Reset', bar, () => {
+    const tools = standalone ? el('div', '', bar, 'tools') : bar
+    button('Reset', tools, () => {
       render(stage.dataset.app)
       stage.querySelector('button').focus({preventScroll:true})
     })
+    if (standalone) appearance(tools)
     el('h2', title)
     el('div', intro, stage, 'hint')
   }
