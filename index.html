@@ -78,7 +78,8 @@
         <h3>SentinelIQ</h3>
         <p>When a request slows down, I can trace it across services, search the events and see which failures belong to the same incident.</p>
         <p class="stack">Spring Boot, React, TypeScript, Server-Sent Events</p>
-        <div class="actions"><a class="watch" href="demos/sentineliq/" aria-label="Live demo for SentinelIQ">Live demo</a><a class="line" data-shot href="assets/demos/sentineliq-light.png" aria-label="Screenshot for SentinelIQ">Screenshot</a><a class="line" href="assets/demos/sentineliq.webm" data-demo aria-label="Recording for SentinelIQ">Recording</a><a class="line" href="https://github.com/alok4127/SentinelIQ" aria-label="Source code for SentinelIQ">Source code</a></div>
+        <p class="proof">I tested 144 simulated events in 18 batches and used event IDs to keep retries from creating duplicates.</p>
+        <div class="actions"><a class="watch" href="demos/sentineliq/" aria-label="Guided demo for SentinelIQ">Guided demo</a><a class="line" data-shot href="assets/demos/sentineliq-light.png" aria-label="Screenshot for SentinelIQ">Screenshot</a><a class="line" href="assets/demos/sentineliq.webm" data-demo aria-label="Recording for SentinelIQ">Recording</a><a class="line" href="https://github.com/alok4127/SentinelIQ" aria-label="Source code for SentinelIQ">Source code</a></div>
         <details><summary aria-label="Engineering notes for SentinelIQ">Engineering notes</summary><h4>When should the dashboard refresh?</h4><p>I used one Server-Sent Events connection per tab to announce new arrivals and refresh charts after processing. During a local failure drill, the ingestion API accepted 144 simulated events in 18 batches. HTTP and Kafka share an event ID check to prevent duplicate processing.</p><a class="line" href="#sentineliq">Project permalink</a></details>
       </div>
       <figure>
@@ -98,8 +99,9 @@
         <h3>FraudGuard</h3>
         <p>An analyst can follow a flagged payment from the rules that raised its score to the case where they record their decision.</p>
         <p class="stack">Java, Spring Boot, React, TypeScript</p>
-        <div class="actions"><a class="watch" href="demos/fraudguard/" aria-label="Live demo for FraudGuard">Live demo</a><a class="line" data-shot href="assets/demos/fraudguard-light.png" aria-label="Screenshot for FraudGuard">Screenshot</a><a class="line" href="assets/demos/fraudguard.webm" data-demo aria-label="Recording for FraudGuard">Recording</a><a class="line" href="https://github.com/alok4127/Fraudguard" aria-label="Source code for FraudGuard">Source code</a></div>
-        <details><summary aria-label="Engineering notes for FraudGuard">Engineering notes</summary><h4>How well did the rules flag fraud?</h4><p>I used 560 synthetic payments to choose a review threshold, then tested it on 240 separate payments. FraudGuard flagged 43 of 51 fraud cases and raised 16 false alarms. That gives 84.3% recall and 72.9% precision on this test set.</p><p>In the demo, a simulated $8,900 payment scores 92 out of 100. The console shows how the amount, recent payment activity and device change contributed to that score.</p><a class="line" href="#fraudguard">Project permalink</a></details>
+        <p class="proof">On 240 held-out synthetic payments, the rules caught 43 of 51 fraud cases and raised 16 false alarms.</p>
+        <div class="actions"><a class="watch" href="demos/fraudguard/" aria-label="Guided demo for FraudGuard">Guided demo</a><a class="line" data-shot href="assets/demos/fraudguard-light.png" aria-label="Screenshot for FraudGuard">Screenshot</a><a class="line" href="assets/demos/fraudguard.webm" data-demo aria-label="Recording for FraudGuard">Recording</a><a class="line" href="https://github.com/alok4127/Fraudguard" aria-label="Source code for FraudGuard">Source code</a></div>
+        <details><summary aria-label="Engineering notes for FraudGuard">Engineering notes</summary><h4>How well did the rules flag fraud?</h4><p>I used 560 synthetic payments to choose a review threshold, then tested it on 240 separate payments. FraudGuard flagged 43 of 51 fraud cases and raised 16 false alarms. That gives 84.3% recall and 72.9% precision on this test set.</p><p>In the demo, a simulated $8,900 payment scores 92 out of 100. The console shows how the amount, recent payment activity, device change and new beneficiary contributed to that score.</p><a class="line" href="#fraudguard">Project permalink</a></details>
       </div>
       <figure>
         <div class="compare-frame">
@@ -118,7 +120,8 @@
         <h3>PortfolioIQ</h3>
         <p>I built PortfolioIQ to see when a portfolio diverged from its benchmark. I can inspect the holdings for that period and export a dated report.</p>
         <p class="stack">React, TypeScript, Spring Boot, SQL</p>
-        <div class="actions"><a class="watch" href="demos/portfolioiq/" aria-label="Live demo for PortfolioIQ">Live demo</a><a class="line" data-shot href="assets/demos/portfolioiq-light.png" aria-label="Screenshot for PortfolioIQ">Screenshot</a><a class="line" href="assets/demos/portfolioiq.webm" data-demo aria-label="Recording for PortfolioIQ">Recording</a><a class="line" href="https://github.com/alok4127/PortfolioIQ" aria-label="Source code for PortfolioIQ">Source code</a></div>
+        <p class="proof">I matched 237 trading dates so both returns cover the same days, then saved valuations that stay fixed when holdings change.</p>
+        <div class="actions"><a class="watch" href="demos/portfolioiq/" aria-label="Guided demo for PortfolioIQ">Guided demo</a><a class="line" data-shot href="assets/demos/portfolioiq-light.png" aria-label="Screenshot for PortfolioIQ">Screenshot</a><a class="line" href="assets/demos/portfolioiq.webm" data-demo aria-label="Recording for PortfolioIQ">Recording</a><a class="line" href="https://github.com/alok4127/PortfolioIQ" aria-label="Source code for PortfolioIQ">Source code</a></div>
         <details><summary aria-label="Engineering notes for PortfolioIQ">Engineering notes</summary><h4>How do you keep a comparison reproducible?</h4><p>The demo compares portfolio and benchmark returns across 237 matching dates. You can inspect the underlying values and save a valuation that stays fixed when holdings change. A GitHub Actions workflow runs frontend tests, Maven verification and a PostgreSQL smoke test.</p><a class="line" href="#portfolioiq">Project permalink</a></details>
       </div>
       <figure>
@@ -137,13 +140,13 @@
       <summary>More work</summary>
       <article>
         <h3>Artha</h3><p>React, TypeScript, Node.js, SQLite</p>
-        <p class="caption">Compare daily spending across months, find the largest expense day and check how much is left for savings goals.</p>
-        <div class="actions"><a class="watch" href="demos/artha/" aria-label="Live demo for Artha">Live demo</a><a class="line" data-shot data-light="assets/demos/artha.png" data-dark="assets/demos/artha-dark.png" href="assets/demos/artha.png" aria-label="Screenshot for Artha">Screenshot</a><a class="line" href="assets/demos/artha.webm" data-demo aria-label="Recording for Artha">Recording</a><a class="line" href="https://github.com/alok4127/Artha">Artha source code</a></div>
+        <p class="caption">Split ₹13,500 between an emergency fund and a home deposit. See how the two deadlines move as expenses change.</p>
+        <div class="actions"><a class="watch" href="demos/artha/" aria-label="Guided demo for Artha">Guided demo</a><a class="line" data-shot data-light="assets/demos/artha.png" data-dark="assets/demos/artha-dark.png" href="assets/demos/artha.png" aria-label="Screenshot for Artha">Screenshot</a><a class="line" href="assets/demos/artha.webm" data-demo aria-label="Recording for Artha">Recording</a><a class="line" href="https://github.com/alok4127/Artha">Artha source code</a></div>
       </article>
       <article>
         <h3>Aegis</h3><p>React, TypeScript, ONNX Runtime Web</p>
-        <p class="caption">Check a suspicious message on your device and see which phrases ask for a secret code or pressure you to act.</p>
-        <div class="actions"><a class="watch" href="demos/aegis/" aria-label="Live demo for Aegis">Live demo</a><a class="line" data-shot data-light="assets/demos/aegis.png" data-dark="assets/demos/aegis-dark.png" href="assets/demos/aegis.png" aria-label="Screenshot for Aegis">Screenshot</a><a class="line" href="assets/demos/aegis.webm" data-demo aria-label="Recording for Aegis">Recording</a><a class="line" href="https://github.com/alok4127/Aegis">Aegis source code</a></div>
+        <p class="caption">Inspect a sample bank alert. Match the request for a one-time code to the warning Aegis shows on the device.</p>
+        <div class="actions"><a class="watch" href="demos/aegis/" aria-label="Guided demo for Aegis">Guided demo</a><a class="line" data-shot data-light="assets/demos/aegis.png" data-dark="assets/demos/aegis-dark.png" href="assets/demos/aegis.png" aria-label="Screenshot for Aegis">Screenshot</a><a class="line" href="assets/demos/aegis.webm" data-demo aria-label="Recording for Aegis">Recording</a><a class="line" href="https://github.com/alok4127/Aegis">Aegis source code</a></div>
       </article>
       <article>
         <h3>Margin — Personal Notebook</h3><p>React, Express, MongoDB</p><p class="caption">A focused notes workspace with search, tags, pinning, archiving and light/dark appearances. The interactive demo saves changes in your browser, independently of the full-stack API.</p>

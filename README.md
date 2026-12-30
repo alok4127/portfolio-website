@@ -4,7 +4,7 @@
 
 A static portfolio built with HTML, CSS and JavaScript. All eight projects include a browser demo, an application screenshot and source code. Five app walkthroughs show the latest light and dark themes. The three featured dashboards also include screenshot comparisons.
 
-The six demos in `demos/studio.js` illustrate a single task each with fictional data and simplified calculations. They run entirely in memory and reset on reload. They do not expose account services, process real payments, scan messages or submit student records. Margin and Forma retain their standalone browser implementations.
+Five guided demos in `demos/studio.js` use fixed examples from the apps. Trace a checkout timeout, replay four default fraud rules, stress-test a $56,068.42 portfolio, allocate monthly savings or inspect annotated scam messages. The standalone student registration example also uses this script. They run entirely in memory and reset on reload. They do not expose account services, process real payments, scan messages or submit student records. Margin and Forma retain their standalone browser implementations.
 
 ## Run locally
 
@@ -17,7 +17,7 @@ Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` in
 | [SentinelIQ](assets/demos/sentineliq.webm) | A simulated payment latency spike, error chart, incident details and service catalogue. |
 | [FraudGuard](assets/demos/fraudguard.webm) | High-risk payment review, a synthetic transaction, its score and the case queue. |
 | [PortfolioIQ](assets/demos/portfolioiq.webm) | Historical teaching data, six-month returns, drawdown, risk, allocation and holdings. |
-| [Artha](assets/demos/artha.webm) | Sample spending by day, budgets, savings goals and monthly reports. |
+| [Artha](assets/demos/artha.webm) | Monthly savings shortfall, projected goal dates, budgets and reports. |
 | [Aegis](assets/demos/aegis.webm) | A sample bank alert, its warning signs and the safety guide. |
 | [Margin live demo](demos/margin/) | Interactive sample notebook, with edits saved locally in the visitor's browser. The full-stack source is available in the notes-management-system repository. |
 | [Student Registration](assets/demos/registration.webm) | Swing form entry and clearing, without a MySQL submission. |
@@ -34,4 +34,4 @@ The browser recordings use local app builds. The Swing clips capture the running
 
 ## Local portfolio checks
 
-Install Playwright Core 1.56.1 in a separate tooling directory and expose its node_modules via NODE_PATH. With Chrome installed, run `node .github/check.cjs`. The fixture binds only to loopback, applies the page headers from vercel.json, plays the five app videos and intercepts both contact submissions. Four low-resolution colour samples catch large changes to the first viewport. Use `--record` only after reviewing intentional design changes. Verify hosting headers and Formspree delivery separately on deployment.
+Install Playwright Core 1.66.1 in a separate tooling directory and expose its node_modules via NODE_PATH. With Chrome installed, run `node .github/check.cjs`. The fixture binds only to loopback, applies the page headers from vercel.json, plays the five app videos and intercepts both contact submissions. Four low-resolution colour samples catch large changes to the first viewport. Use `--record` only after reviewing intentional design changes. Verify hosting headers and Formspree delivery separately on deployment.
