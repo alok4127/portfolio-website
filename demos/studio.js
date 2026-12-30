@@ -32,9 +32,11 @@
     })
     toggle.className = 'appearance'
     const shot = document.querySelector('.playground header a:last-child')
+    const light = shot?.href
+    const dark = shot?.dataset.dark || light?.replace('-light.png', '-dark.png')
     function sync() {
       toggle.textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode'
-      if (shot) shot.href = shot.href.replace(/-(light|dark)\.png$/, '-' + root.dataset.theme + '.png')
+      if (shot) shot.href = root.dataset.theme === 'dark' ? dark : light
     }
     sync()
   }
@@ -77,14 +79,21 @@
     const label = i => latency ? '14:'+String(i).padStart(2,'0') : spending ? (i+1)+' Sep' :
       ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i%12]+' '+(2024+Math.floor(i/12))
     const money = n => '₹'+n.toLocaleString('en-IN')
-    head(latency?'Trace a latency spike':spending?'Follow the monthly budget':'Compare two returns',
+    const income = 30000
+    const startingValue = 40000
+    const currency = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0})
+    const dollars = rate => currency.format(startingValue * (1 + rate / 100))
+    head(latency?'Trace a latency spike':spending?'Track monthly savings':'Portfolio value',
       latency?'Explore 24 minutes of checkout traffic. The dashed line marks the 200 ms target.':
-      spending?'Move through September to see how each expense changes a ₹30,000 budget.':
-      'Explore two years of growth. The dashed line tracks the benchmark.')
+      spending?'Move through September to see what remains of a ₹30,000 income.':
+      'Start with $40,000. Compare the portfolio with the dashed benchmark over two years.')
     const result = el('div','',stage,'result')
     const amount = el('strong','',result)
     const legend = el('span','',result)
-    const plot = el('div','',stage,'plot')
+    const trend = el('div','',stage,'trend')
+    trend.append(result)
+    const graph = el('div','',trend,'graph')
+    const plot = el('div','',graph,'plot')
     const chart = svg('svg',plot,{viewBox:'0 0 800 200',preserveAspectRatio:'none','aria-hidden':true})
     const x = i => i*800/last
     const y = v => 185-(v+(latency||spending?0:3))*170/(latency?650:spending?30000:23)
@@ -96,18 +105,29 @@
     svg('path',chart,{d:track,pathLength:1,class:'trace'})
     const cursor = svg('line',chart,{y1:0,y2:200,class:'cursor'})
     const point = el('div','',plot,'point')
-    const slider = el('input','',stage,'scrub')
+    const slider = el('input','',graph,'scrub')
     slider.type='range'
     slider.min=0
     slider.max=last
     slider.setAttribute('aria-label',latency?'Minute':spending?'Day':'Month')
-    const ticks = el('div','',stage,'ticks')
+    const ticks = el('div','',graph,'ticks')
     for(const i of [0,Math.floor(last/2),last]) el('span',label(i),ticks)
     const line = report()
     const row = controls()
     const prev = button('Earlier',row,()=>show(Number(slider.value)-1))
     button(latency?'Find peak':spending?'Largest expense':'Lowest return',row,()=>show(latency?peak:spending?expenses.indexOf(Math.max(...expenses)):values.indexOf(Math.min(...values))))
     const next = button('Later',row,()=>show(Number(slider.value)+1))
+    const detail = el('div','',stage,'detail')
+    detail.id = 'study-detail'
+    detail.hidden = true
+    const action = button(latency?'Investigate':spending?'Savings breakdown':'Review risk',result,()=>{
+      detail.hidden = !detail.hidden
+      action.setAttribute('aria-expanded',String(!detail.hidden))
+      if (!detail.hidden) detail.scrollIntoView({block:'nearest'})
+    })
+    action.className = 'study-action'
+    action.setAttribute('aria-expanded','false')
+    action.setAttribute('aria-controls',detail.id)
     function show(i) {
       i = Math.max(0,Math.min(last,i))
       const v = values[i]
@@ -118,8 +138,22 @@
       cursor.setAttribute('x2',x(i))
       point.style.left=i*100/last+'%'
       point.style.top=y(v)/2+'%'
-      amount.textContent=latency?v+' ms':spending?money(30000-v):(v>0?'+':'')+v+'%'
-      legend.textContent=(latency?'P95 latency at ':spending?'Remaining on ':'Portfolio return for ')+label(i)
+      amount.textContent=latency?v+' ms':spending?money(income-v):dollars(v)
+      legend.textContent=latency?'P95 latency at '+label(i):spending?'Savings on '+label(i):
+        label(i)+' return '+(v>0?'+':'')+v+'%'
+      if (latency) {
+        const breaches = values.slice(0,i+1).filter(n=>n>200).length
+        detail.textContent = 'Checkout API at '+label(i)+' · '+breaches+' of '+(i+1)+
+          ' readings above 200 ms so far. '+(v>200?'Check the payment service timeline.':'Current reading within target.')
+      } else if (spending) {
+        detail.textContent = 'Income '+money(income)+' − expenses '+money(v)+' = savings '+money(income-v)+
+          ' ('+Math.round(100*(income-v)/income)+'% of income).'
+      } else {
+        const high = Math.max(0,...values.slice(0,i+1))
+        const drawdown = 100*(v-high)/(100+high)
+        detail.textContent = 'Peak value to date '+dollars(high)+' · Drawdown '+drawdown.toFixed(2)+
+          '% · Benchmark value '+dollars(benchmark[i])
+      }
       line.textContent=latency?'Checkout API '+(v>200?'exceeded the target by '+(v-200)+' ms':'was within target by '+(200-v)+' ms'):
         spending?money(expenses[i])+' spent today, '+money(v)+' in total. The dashed line shows even daily spending.':
         'Benchmark '+benchmark[i]+'%. '+(v===benchmark[i]?'Level with benchmark':
@@ -159,38 +193,51 @@
       line.textContent = 'Case opened at '+score.textContent+' points. Confirm the payment with the account holder.'
       review.disabled=true
     })
+    review.className='study-action'
     function update() {
       const n = buttons.reduce((sum,b,i)=>sum+(b.getAttribute('aria-pressed')==='true'?signals[i][1]:0),0)
       arc.setAttribute('stroke-dashoffset',100-n)
       score.textContent=n
+      dial.classList.toggle('flagged',n>=60)
       line.textContent=n+' points. '+(n>=60?'Flagged for review':'Below the 60-point review threshold')
       review.disabled=n<60
     }
     update()
   }
   function practice() {
-    head('Spot the warning signs','Select the suspicious phrases in this example message.')
+    head('Check for scams','Select the three warning signs in this sample message.')
+    const modes = controls()
+    modes.classList.add('samples')
+    const examples = [
+      ['Message', ['Act now','send your OTP','Keep this private'], [' or we will lock your account. Please ',' to restore access. ','.']],
+      ['Email', ['Final notice','confirm your password','Do not contact support'], ['. Your mailbox expires today. Please ',' to keep access. ','.']],
+      ['Prize offer', ['Offer expires in minutes','enter your card PIN','Don’t tell anyone'], ['. To claim the voucher, ',' on this page. ','.']]
+    ]
+    const reasons = ['Urgency puts pressure on you to skip checks.','A request for a secret puts your account at risk.','Secrecy discourages independent verification.']
     const letter=el('div','',stage,'letter')
     const found = new Set()
-    const clues = [
-      ['Act now','Time pressure is meant to stop you checking.'],
-      ['send your OTP','A one-time code can give someone access to your account.'],
-      ['Keep this private','Secrecy cuts you off from advice.']
-    ]
     const line = report()
-    line.textContent='0 of 3 clues found'
-    clues.forEach(([word,why],i)=>{
-      const clue=button(word,letter,()=>{
-        found.add(i)
-        clue.setAttribute('aria-pressed','true')
-        line.textContent=found.size+' of 3 clues found. '+why
-        if(found.size===3) end.hidden=false
+    const end = el('div','Stop replying. Open the official app independently to check your account.',stage,'advice')
+    const choices = examples.map(([name],index)=>button(name,modes,()=>{if(choices[index].getAttribute('aria-pressed')!=='true') select(index)}))
+    function select(index) {
+      choices.forEach((node,i)=>node.setAttribute('aria-pressed',String(i===index)))
+      found.clear()
+      line.textContent='0 of 3 clues found'
+      end.hidden=true
+      letter.replaceChildren()
+      const [,words,continuations]=examples[index]
+      words.forEach((word,i)=>{
+        const clue=button(word,letter,()=>{
+          found.add(i)
+          clue.setAttribute('aria-pressed','true')
+          line.textContent=found.size+' of 3 clues found. '+reasons[i]
+          if(found.size===3) end.hidden=false
+        })
+        clue.setAttribute('aria-pressed','false')
+        letter.append(continuations[i])
       })
-      clue.setAttribute('aria-pressed','false')
-      letter.append([' or we will lock your account. Please ',' to restore access. ','.'][i])
-    })
-    const end=el('div','Stop replying. Open the official app independently to check your account.',stage,'advice')
-    end.hidden=true
+    }
+    select(0)
   }
   function registration() {
     head('Register a student','Choose a branch and year for the sample student. No record is saved.')

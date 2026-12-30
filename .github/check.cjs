@@ -258,6 +258,16 @@ async function test(){
           await toggle.press('Enter')
           assert.notEqual(await demo.getAttribute('html','data-theme'),before)
           assert.notEqual(await surface(),gradient)
+          const shotUrl = await demo.locator('header a:last-child').evaluate(link=>link.href)
+          const mode = await demo.getAttribute('html','data-theme')
+          const suffix = mode==='light' && ['artha','aegis'].includes(slug) ? '' : '-'+mode
+          assert(shotUrl.endsWith('/'+slug+suffix+'.png'))
+          await demo.locator('header a:last-child').evaluate(async a=>{
+            const img = new Image()
+            img.src = a.href
+            await img.decode()
+            if(img.naturalWidth!==1440 || img.naturalHeight!==1040) throw Error('Wrong screenshot dimensions')
+          })
           assert.equal(await line.textContent(),initial)
           assert(await demo.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),slug+' alternate theme at '+width)
           await toggle.click()
@@ -268,15 +278,28 @@ async function test(){
         if(slug==='aegis') {
           for(const word of await demo.locator('.letter button').all()) await word.click()
           assert(await demo.locator('.advice').isVisible())
+          await demo.getByRole('button',{name:'Email',exact:true}).press('Enter')
+          assert(await demo.locator('.advice').isHidden())
+          await demo.locator('.letter button').first().click()
+          assert.match(await line.textContent(),/^1 of 3/)
         } else if(slug==='registration') {
           await demo.getByLabel('Year').selectOption('3')
           await demo.getByRole('button',{name:'Register'}).click()
           assert.equal(await line.textContent(),'Registered in this demo for CSE (Core), year 3')
         } else if(slug==='fraudguard') {
+          await demo.getByRole('button',{name:'Review payment'}).press('Enter')
+          assert.match(await line.textContent(),/Case opened at 92/)
           await demo.getByRole('button',{name:/High amount/}).click()
           assert(await demo.getByRole('button',{name:'Review payment'}).isDisabled())
         } else {
+          await demo.locator('.study-action').press('Enter')
+          const detail=demo.locator('.detail')
+          assert(await detail.isVisible())
+          const lastDetail=await detail.textContent()
           await demo.getByRole('slider').press('Home')
+          assert.notEqual(await detail.textContent(),lastDetail)
+          if(slug==='portfolioiq') assert.equal(await demo.locator('.result strong').textContent(),'$40,000')
+          if(slug==='artha') assert.equal(await demo.locator('.result strong').textContent(),'₹19,500')
           assert.equal(await demo.locator('.scrub').inputValue(),'0')
         }
         assert.notEqual(await line.textContent(),initial)

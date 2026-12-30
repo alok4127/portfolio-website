@@ -15,6 +15,9 @@ window.addEventListener('hashchange', revealCourses);
 
 function displayTheme() {
   const light = root.dataset.theme === 'light';
+  for (const link of document.querySelectorAll('[data-shot][data-dark]')) {
+    link.href = light ? link.dataset.light : link.dataset.dark;
+  }
   theme.setAttribute('aria-label', light ? 'Use dark theme' : 'Use light theme');
 }
 displayTheme();

@@ -319,3 +319,25 @@ background:var(--ink);color:var(--paper);font-size:22px;line-height:1;box-shadow
 .hero h1{letter-spacing:-.028em}
 #recordings{scroll-margin-top:6rem}
 @media(max-width:600px){.hero .demo-jump{display:none}}
+
+/* The portrait and signature lead. Project names double as the demo selector. */
+@media screen and (min-width:1000px) {
+  .hero {grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:5%;padding-block:clamp(42px,3.9vw,60px)}
+  .hero h1 {font-size:clamp(96px,9.5vw,120px);line-height:.89;letter-spacing:-.052em;margin:0 0 28px}
+  .hero .surname {display:block}
+  .hero .lead {max-width:37ch;font-size:clamp(21px,1.8vw,26px);line-height:1.35;letter-spacing:-.012em}
+  .hero .sub {color:var(--body);margin-top:10px}
+  .hero .primary {padding:15px 26px;font-size:16px}
+  .hero .actions {margin-top:23px}
+  .hero .social {gap:24px;margin-top:18px;font-size:13px}
+  .hero .portrait {width:100%;max-width:384px}
+  .hero .portrait img {width:100%;max-height:none}
+  #projects .spot-picker {display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:20px 0 0;border-top:1px solid var(--rule)}
+  #projects .spot-picker button {
+    font:normal clamp(25px,2.8vw,40px)/1.12 var(--serif);
+    letter-spacing:-.025em;padding:18px 8px;color:var(--body);border-bottom:3px solid transparent
+  }
+  #projects .spot-picker button:is(:hover,:focus-visible) {color:var(--red)}
+  #projects .spot-picker button[aria-pressed=true] {border-color:var(--red);color:var(--ink)}
+  #projects .spotlight .studio {border-top:0;border-top-left-radius:0;border-top-right-radius:0}
+}

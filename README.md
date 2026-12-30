@@ -15,8 +15,8 @@ Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` in
 | Project | What the recording covers |
 | --- | --- |
 | [SentinelIQ](assets/demos/sentineliq.webm) | A simulated payment latency spike, error chart, incident details and service catalogue. |
-| [FraudGuard](assets/demos/fraudguard.webm) | A synthetic payment scenario, rule-by-rule score and case queue. |
-| [PortfolioIQ](assets/demos/portfolioiq.webm) | Historical teaching data, holdings, benchmark performance, risk and allocation. |
+| [FraudGuard](assets/demos/fraudguard.webm) | High-risk payment review, a synthetic transaction, its score and the case queue. |
+| [PortfolioIQ](assets/demos/portfolioiq.webm) | Historical teaching data, six-month returns, drawdown, risk, allocation and holdings. |
 | [Artha](assets/demos/artha.webm) | Sample spending by day, budgets, savings goals and monthly reports. |
 | [Aegis](assets/demos/aegis.webm) | A sample bank alert, its warning signs and the safety guide. |
 | [Margin live demo](demos/margin/) | Interactive sample notebook, with edits saved locally in the visitor's browser. The full-stack source is available in the notes-management-system repository. |
