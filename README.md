@@ -2,9 +2,9 @@
 
 [Portfolio](https://alokramtekeportfolio.vercel.app/) · [Résumé](assets/resume/Alok-Ramteke-Resume-2026-12.pdf)
 
-A static portfolio built with HTML, CSS and JavaScript. All eight projects include a browser demo, an application screenshot and source code. Five app walkthroughs show the latest light and dark themes. The three featured dashboards also include screenshot comparisons.
+Five featured projects open inside the portfolio or in a separate tab. The browser builds in `apps/` use local examples, with no account or backend required. Try a checkout timeout, inspect a payment, compare investments, adjust savings or check a sample bank alert. Reset demo reloads the embedded page. No real transactions or live account services are connected. The older project URLs redirect to these builds. Margin, Forma and student registration remain under More work.
 
-Five guided demos in `demos/studio.js` use fixed examples from the apps. Trace a checkout timeout, replay four default fraud rules, stress-test a $56,068.42 portfolio, allocate monthly savings or inspect annotated scam messages. The standalone student registration example also uses this script. They run entirely in memory and reset on reload. They do not expose account services, process real payments, scan messages or submit student records. Margin and Forma retain their standalone browser implementations.
+The IICT certificate and Google AI Essentials badge and five course records open on site. Use the arrow keys to move between Google records or open a full-size image.
 
 ## Run locally
 
@@ -15,10 +15,10 @@ Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` in
 | Project | What the recording covers |
 | --- | --- |
 | [SentinelIQ](assets/demos/sentineliq.webm) | A simulated payment latency spike, error chart, incident details and service catalogue. |
-| [FraudGuard](assets/demos/fraudguard.webm) | High-risk payment review, a synthetic transaction, its score and the case queue. |
-| [PortfolioIQ](assets/demos/portfolioiq.webm) | Historical teaching data, six-month returns, drawdown, risk, allocation and holdings. |
-| [Artha](assets/demos/artha.webm) | Monthly savings shortfall, projected goal dates, budgets and reports. |
-| [Aegis](assets/demos/aegis.webm) | A sample bank alert, its warning signs and the safety guide. |
+| [FraudGuard](assets/demos/fraudguard.webm) | Payment-by-payment review, a simulated transaction, its score and the case queue. |
+| [PortfolioIQ](assets/demos/portfolioiq.webm) | Holding values, six-month returns, drawdown, risk and allocation using historical teaching data. |
+| [Artha](assets/demos/artha.webm) | Monthly savings, adjusting goal contributions, projected completion dates, budgets and reports. |
+| [Aegis](assets/demos/aegis.webm) | A sample bank alert with highlighted clues, the check result and the safety guide. |
 | [Margin live demo](demos/margin/) | Interactive sample notebook, with edits saved locally in the visitor's browser. The full-stack source is available in the notes-management-system repository. |
 | [Student Registration](assets/demos/registration.webm) | Swing form entry and clearing, without a MySQL submission. |
 | [Forma Calculator](demos/forma/) | Interactive browser companion to the Java Swing scientific calculator. |

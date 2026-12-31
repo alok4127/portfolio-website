@@ -11,7 +11,7 @@ const server = require('node:http').createServer((req,res) => {
   if (!file.startsWith(root+path.sep) && file!==root) return res.writeHead(403).end()
   if (fs.statSync(file,{throwIfNoEntry:false})?.isDirectory()) file = path.join(file,'index.html')
   if (!fs.existsSync(file)) return res.writeHead(404).end()
-  for (const rule of headers) if (rule.source==='/(.*)' || rule.source===url.pathname)
+  for (const rule of headers) if (rule.source===url.pathname || (rule.source==='/((?!apps/).*)' && !url.pathname.startsWith('/apps/')) || (rule.source==='/apps/(.*)' && url.pathname.startsWith('/apps/')))
     for(const {key,value} of rule.headers) res.setHeader(key,value)
   res.setHeader('Content-Type',mime[path.extname(file).slice(1)] || 'application/octet-stream')
   const size = fs.statSync(file).size
@@ -34,8 +34,8 @@ async function test(){
   const browser = await chromium.launch({channel:'chrome',headless:true})
   try {
     const base='http://127.0.0.1:'+server.address().port
-    const p = await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'})
-    p.setDefaultTimeout(6000)
+    const p = await browser.newPage({hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'})
+    p.setDefaultTimeout(12000)
     let status=503, requests=0
     const errors=[]
     p.on('pageerror',e=>errors.push(e.message))
@@ -62,13 +62,14 @@ async function test(){
       return bad
     })
     for(const asset of new Set(bad)){assert(!asset.startsWith('#'),asset);assert((await fetch(base+asset,{method:'HEAD'})).ok,asset)}
-    const credentials=p.locator('#certifications a')
-    assert.equal(await credentials.count(),9)
-    assert.equal(await p.locator('#certifications a[href="https://aiskillhouse.iict.org/"]').count(),1)
+
+    const sleep=require('node:timers/promises').setTimeout
+    assert.equal(await p.locator('[data-group=iict]').count(),1)
+    assert.equal(await p.locator('[data-group=google]').count(),6)
     const courses=p.locator('#prompting a[href^="https://coursera.org/verify/"]')
     assert.equal(await courses.count(),4)
     assert.equal(new Set(await courses.evaluateAll(nodes=>nodes.map(n=>n.href))).size,4)
-    assert.equal(await p.locator('#certifications a[href^="https://www.credly.com/badges/"]').count(),3)
+    assert.equal(await p.locator('#certifications a[href^="https://www.credly.com/badges/"]').count(),2)
     assert.equal(await p.locator('#certifications a[href="assets/credentials/vertex-ai.png"]').count(),1)
     const resumeUrl=await p.locator('#resume a[download]').getAttribute('href')
     assert.equal(await p.locator('#resume a.primary').getAttribute('href'),resumeUrl)
@@ -78,10 +79,6 @@ async function test(){
     const snapshot={}
     for(const width of [1440,390]){
       await p.setViewportSize({width,height:900})
-      assert.equal(await p.locator('.demo-strip a').count(),3)
-      assert(await p.locator('.demo-strip a').evaluateAll(links => links.every(a =>
-        a.getBoundingClientRect().height >= 44 && a.scrollWidth <= a.clientWidth + 1)))
-      assert(await p.locator('.film-start').isHidden())
       if(width===390){
         await p.focus('#menu')
         await p.keyboard.press('Enter')
@@ -95,9 +92,9 @@ async function test(){
           await p.keyboard.press('Enter')
         }
         assert.equal(await p.getAttribute('html','data-theme')||'dark',mode)
-        const portrait = p.locator('.portrait img')
+        const portrait = p.locator('.headshot img')
         assert.equal(await portrait.evaluate(img=>getComputedStyle(img).borderRadius),'0px')
-        assert.equal(await p.locator('.portrait svg').count(),0)
+        assert.equal(await p.locator('.headshot svg').count(),0)
         const icon = mode==='light' ? '.moon' : '.sun'
         assert(await p.locator('#theme '+icon).isVisible())
         assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -105,7 +102,7 @@ async function test(){
           document.activeElement.blur()
           window.scrollTo({top:0,behavior:'instant'})
           await document.fonts.ready
-          await document.querySelector('.portrait img').decode()
+          await document.querySelector('.headshot img').decode()
           await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
         })
         const img=await p.screenshot({animations:'disabled',path:process.env.SHOTS && path.join(process.env.SHOTS,'Website-'+width+'-'+mode+'.png')})
@@ -119,88 +116,66 @@ async function test(){
           return Array.from(ctx.getImageData(0,0,12,10).data).filter((_,i)=>i%4!==3)
         },img.toString('base64'))
       }
+
+      const about = p.locator('#about summary')
+      await about.press('Enter')
+      await p.locator('#about .story').waitFor()
+      assert(await about.getByText('Show less').isVisible())
+      await about.press('Space')
+      assert(await about.getByText('Read more').isVisible())
+      const viewer = p.locator('#credential')
+      for(const group of ['iict','google']){
+        const links=p.locator('[data-group='+group+']')
+        await links.first().click()
+        for(let i=0;i<await links.count();i++){
+          if(i)await p.keyboard.press('ArrowRight')
+          const img=viewer.locator('img')
+          await img.evaluate(el=>el.decode())
+          assert.equal(await img.evaluate(el=>el.src),await links.nth(i).evaluate(el=>el.href))
+          assert.equal(await viewer.locator('.pager').isVisible(),group==='google')
+          assert.equal(await viewer.locator('.document-links a').last().isVisible(),group==='google')
+          assert(await viewer.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+        }
+        await p.keyboard.press('Escape')
+        assert(await links.first().evaluate(el=>el===document.activeElement))
+      }
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      await p.locator('.descriptor a').click()
+      for(const id of ['sentineliq','fraudguard','portfolioiq','artha','aegis']){
+        if(id!=='sentineliq') await p.locator('#jump a[href="#'+id+'"]').tap()
+        else await p.evaluate(()=>document.querySelector('.page-anchor').scrollIntoView())
+        await p.waitForFunction(id=>document.querySelector('#rail [aria-current]')?.hash==='#'+id,id)
+        const selector='#'+id
+        console.log('Exercising',id,width)
+        await p.locator(selector+(width===390?' .laptop':' .cta')).tap()
+        const f=p.frameLocator('iframe')
+        const button=name=>f.getByRole('button',{name,exact:typeof name==='string'}).first()
+        if(id==='sentineliq'){await f.locator('.checkout-replay summary').tap();await button(/Next step/).tap();await button(/Payment/).tap();await f.getByText(/times out/).waitFor()}
+        if(id==='fraudguard'){const slip=f.locator('.payment-trace');const before=await slip.innerText();await slip.getByText(/Next/).first().tap();await sleep(300);if(await slip.innerText()===before)throw Error('payment unchanged');await slip.getByText(/Inspect evidence/).first().click();await f.getByText('Transaction detail',{exact:true}).first().waitFor()}
+        if(id==='portfolioiq'){await f.getByLabel('Inspect a holding').selectOption({index:1});await button('6M').tap();await button('Drawdown').tap()}
+        if(id==='artha'){await f.locator('.savings-split summary').click();await f.locator('.savings-split input').press('Home');await f.getByText(/Paused/).first().waitFor()}
+        if(id==='aegis'){await button(/Bank alert/).click();await button('Run check').tap();await f.getByText('High risk',{exact:true}).first().waitFor()}
+
+        const oldFrame=await p.locator('iframe').elementHandle()
+        await p.locator('#restart-demo').tap()
+        await oldFrame.waitForElementState('hidden')
+        await f.locator('main').first().waitFor()
+        await p.locator('#app-modal [aria-label="Close app"]').click()
+        await p.locator('#app-modal iframe').waitFor({state:'detached'})
+        await p.locator(selector+' [data-shot]').click()
+        await p.locator('#media img').evaluate(img=>img.decode())
+        await p.keyboard.press('Escape')
+        await p.locator(selector+' .movie').click()
+        await p.waitForFunction(()=>document.querySelector('#media video')?.currentTime>0)
+        assert(await p.locator('#media video').evaluate(v=>v.videoWidth>0 && v.muted && v.duration>0))
+        await p.keyboard.press('Escape')
+        await p.locator('#media video').waitFor({state:'detached'})
+      }
     }
     await p.setViewportSize({width:1440,height:960})
-    await p.locator('#projects').evaluate(el=>el.scrollIntoView())
-    const indexToggle=p.locator('.index-toggle')
-    await indexToggle.waitFor()
-    const chapters = await p.locator('#chapter-links a').evaluateAll(links =>
-      links.map(link => [link.hash, link.getAttribute('aria-label'), link.firstChild.textContent]))
-    const titles = await p.locator('.project').evaluateAll(items =>
-      items.map(item => ['#'+item.id, item.querySelector('h3').textContent]))
-    assert.equal(chapters.length, 3)
-    assert.deepEqual(chapters.map(([hash, name]) => [hash, name]), titles)
-    for (const [, name, initials] of chapters) assert.equal(initials, name.replace(/[^A-Z]/g,''))
-    await indexToggle.focus()
-    await p.keyboard.press('Enter')
-    assert.equal(await indexToggle.getAttribute('aria-expanded'),'false')
-    await p.keyboard.press('Enter')
-    assert.equal(await indexToggle.getAttribute('aria-expanded'),'true')
-    for(const project of await p.locator('.project').all()){
-      const slider=project.locator('.compare-tools input')
-      await slider.scrollIntoViewIfNeeded()
-      await slider.focus()
-      await p.keyboard.press('Home')
-      assert((await project.locator('.screen').getAttribute('href')).endsWith('-dark.png'))
-      await p.keyboard.press('End')
-      assert((await project.locator('.screen').getAttribute('href')).endsWith('-light.png'))
-      await slider.press('Enter')
-      assert.equal(await slider.inputValue(),'50')
-      assert.equal(await slider.getAttribute('aria-valuetext'),'50% light, 50% dark')
-      await slider.fill('55')
-    }
-    const first = p.locator('.compare-frame').first()
-    await first.scrollIntoViewIfNeeded()
-    await first.evaluate(el=>el.scrollIntoView({block:'center'}))
-    const bounds = await first.boundingBox()
-    const grip=await first.locator('.compare-grip').boundingBox()
-    await p.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2)
-    await p.mouse.down()
-    await p.mouse.move(bounds.x+.21*bounds.width,grip.y+grip.height/2,{steps:8})
-    await p.mouse.up()
-    const control=p.locator('.compare-tools input').first()
-    assert(Math.abs(Number(await control.inputValue())-21)<=1)
-    await control.fill('55')
-    if(process.env.SHOTS){
-      await p.locator('#projects').evaluate(el=>el.scrollIntoView())
-      await p.screenshot({path:path.join(process.env.SHOTS,'Website-index.png')})
-    }
-    await p.locator('[data-shot]').first().focus()
-    await p.keyboard.press('Enter')
-    await p.waitForSelector('dialog[open]')
-    await p.keyboard.press('Escape')
-    await p.waitForSelector('dialog',{state:'hidden'})
-    const themed = ['sentineliq','fraudguard','portfolioiq','artha','aegis']
-    const clips = themed.map(id => '#projects article [data-demo][href="assets/demos/'+id+'.webm"]')
-    for(const selector of clips) assert.equal(await p.locator(selector).count(),1,selector)
-    for(const a of await p.locator([...clips, '.demo-strip [data-demo]'].join(',')).all()){
-      console.log('Checking playback',await a.getAttribute('href'))
-      await a.click()
-      const video=p.locator('dialog[open] video')
-      await video.waitFor()
-      await p.waitForFunction(()=>{
-        const player=document.querySelector('dialog[open] video')
-        if(!player)throw Error('Player was removed during loading')
-        if(player.error)throw Error(player.error.message)
-        return player?.readyState>=2
-      },null,{timeout:20000}).catch(async error=>{
-        console.error(await p.evaluate(()=>{
-          const v = document.querySelector('dialog video')
-          return v ? [v.currentSrc, v.readyState, v.networkState, v.error?.message] : 'Missing video'
-        }))
-        throw error
-      })
-      const duration=await video.evaluate(async v=>{
-        await v.play()
-        return v.duration
-      })
-      assert(Number.isFinite(duration) && duration > 0)
-      assert.equal(await video.evaluate(v=>v.currentSrc),await a.evaluate(el=>el.href))
-      const badge=a.locator('.demo-window span')
-      if(await badge.count()) assert.equal(await badge.textContent(),'▶ 0:'+Math.round(duration))
-      await p.keyboard.press('Escape')
-      await p.waitForSelector('dialog',{state:'hidden'})
-    }
+    assert.equal(await p.getAttribute('form','action'),'https://formspree.io/f/xaewvwej')
+    await p.click('form button')
+    assert.equal(requests,0)
     for(const [name,text] of Object.entries({name:'Test',email:'test@example.invalid',subject:'Local test',message:'Mock delivery'}))
       await p.fill('[name='+name+']',text)
     await p.click('form button')
@@ -211,12 +186,10 @@ async function test(){
     await p.getByText(/Your message was sent/).waitFor()
     assert.equal(await p.inputValue('textarea'),'')
     assert.equal(requests,2)
-    for (const app of ['fraudguard','portfolioiq','sentineliq']) {
-      await p.locator('[data-try='+app+']').click()
-      await p.waitForSelector('.studio[data-app='+app+']')
-    }
-    const work = p.locator('#projects article')
-    assert.equal(await work.count(),8)
+
+    await p.locator('.archive summary').click()
+    const work=p.locator('.archive article')
+    assert.equal(await work.count(),3)
     const demo = await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'})
     demo.setDefaultTimeout(6000)
     demo.on('pageerror',e=>errors.push(e.message))
@@ -249,115 +222,26 @@ async function test(){
         await reset.click()
         const line=demo.locator('.readout')
         const initial=await line.textContent()
-        if(themed.includes(slug)){
-          const toggle=demo.locator('.appearance')
-          const before=await demo.getAttribute('html','data-theme')
-          const surface=()=>demo.locator('.studio').evaluate(el=>getComputedStyle(el).backgroundImage)
-          const gradient=await surface()
-          assert(gradient.includes('linear-gradient'))
-          await toggle.press('Enter')
-          assert.notEqual(await demo.getAttribute('html','data-theme'),before)
-          assert.notEqual(await surface(),gradient)
-          const shotUrl = await demo.locator('header a:last-child').evaluate(link=>link.href)
-          const mode = await demo.getAttribute('html','data-theme')
-          const suffix = mode==='light' && ['artha','aegis'].includes(slug) ? '' : '-'+mode
-          assert(shotUrl.endsWith('/'+slug+suffix+'.png'))
-          await demo.locator('header a:last-child').evaluate(async a=>{
-            const img = new Image()
-            img.src = a.href
-            await img.decode()
-            if(img.naturalWidth!==1440 || img.naturalHeight!==1040) throw Error('Wrong screenshot dimensions')
-          })
-          assert.equal(await line.textContent(),initial)
-          assert(await demo.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),slug+' alternate theme at '+width)
-          await toggle.click()
-          assert.equal(await demo.getAttribute('html','data-theme'),before)
-        }
-        if(process.env.SHOTS && width!==320)
-          await demo.screenshot({animations:'disabled',path:path.join(process.env.SHOTS,slug+width+'.png')})
-        if(slug==='aegis') {
-          await demo.getByText('Reveal analysis').press('Enter')
-          assert.match(await line.textContent(),/High risk/)
-          await demo.getByText('Private information').click()
-          assert.equal(await demo.locator('.marked').textContent(),'enter your OTP')
-          await demo.getByRole('button',{name:'Email',exact:true}).press('Enter')
-          assert(await demo.locator('.findings').isHidden())
-          await demo.getByText('Reveal analysis').click()
-          assert.equal(await demo.locator('.marked').textContent(),'agent@billing.example')
-        } else if(slug==='registration') {
-          await demo.getByLabel('Year').selectOption('3')
-          await demo.getByRole('button',{name:'Register'}).click()
-          assert.equal(await line.textContent(),'Registered in this demo for CSE (Core), year 3')
-        } else if(slug==='fraudguard') {
-          assert.match(initial,/92 points · Decline/)
-          await demo.getByRole('button',{name:'Review payment'}).press('Enter')
-          assert.match(await line.textContent(),/Case opened at 92/)
-          await demo.getByText('Mark legitimate').click()
-          assert.match(await line.textContent(),/Original decision · Decline/)
-          await demo.getByText('High amount').click()
-          assert.match(await line.textContent(),/57 points · Review/)
-          await demo.getByText('New device').click()
-          assert.match(await line.textContent(),/42 points · Allow/)
-          assert(await demo.getByRole('button',{name:'Review payment'}).isDisabled())
-          await reset.click()
-          await demo.getByText('Start replay').click()
-          for(const n of [35,65,80,92]){
-            await demo.getByText('Next signal').click()
-            assert((await line.textContent()).startsWith(n+' points'))
-          }
-          await demo.getByText('Rapid payments').click()
-        } else if(slug==='artha') {
-          assert.match(initial,/Apr 2027/)
-          await demo.getByText('Divide equally').click()
-          assert.match(await line.textContent(),/Jun 2027/)
-          await demo.getByLabel('Emergency fund share').press('Home')
-          assert.match(await line.textContent(),/Paused/)
-          await demo.getByLabel('Reduce monthly expenses by').press('End')
-          assert.match(await line.textContent(),/18,500/)
-        } else if(slug==='portfolioiq') {
-          assert.match(initial,/50,981.58/)
-          await demo.getByLabel('Price change').press('Home')
-          assert.match(await line.textContent(),/35,721.05/)
-          await demo.getByLabel('Cash reserve').press('Home')
-          assert.match(await line.textContent(),/level/)
-          await demo.getByText('Flat market').click()
-          assert.match(await line.textContent(),/56,068.42/)
-        } else if(slug==='sentineliq') {
-          await demo.getByText('Play trace').click()
-          await demo.getByText('Pause trace').click()
-          await demo.getByText('Follow to Orders').press('Enter')
-          await demo.getByText('Follow to Payment').click()
-          assert.match(await line.textContent(),/times out/)
-          await demo.getByText('Link incident').click()
-          assert.match(await line.textContent(),/trace links/)
-          await demo.getByText('Back',{exact:true}).click()
-          await demo.getByText('Back',{exact:true}).click()
-          assert.match(await line.textContent(),/Inventory reserved/)
-        }
-        assert.notEqual(await line.textContent(),initial)
-        assert(await demo.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),slug+' at '+width)
+
+        assert.equal(slug,'registration')
+        await demo.getByLabel('Year').selectOption('3')
+        await demo.getByRole('button',{name:'Register'}).click()
+        assert.equal(await line.textContent(),'Registered in this demo for CSE (Core), year 3')
         await reset.click()
         assert.equal(await line.textContent(),initial)
       }
     }
+    for(const id of ['sentineliq','fraudguard','portfolioiq','artha','aegis']){
+      await demo.goto(base+'/demos/'+id+'/')
+      await demo.waitForURL(base+'/apps/'+id+'.html')
+      await demo.locator('main').first().waitFor()
+    }
     await demo.close()
     await p.emulateMedia({reducedMotion:'no-preference'})
-    await p.click('.film-start')
-    for(const name of ['PortfolioIQ','SentinelIQ','FraudGuard']){
-      await p.locator('.film-chapters button',{hasText:name}).click()
-      await p.waitForFunction(name=>{
-        const current = document.querySelector('.film-chapters [aria-current="step"]')
-        const video = document.querySelector('.film-stage video')
-        if(video?.error)throw Error(video.error.message)
-        return current?.textContent===name && video?.readyState>=2
-      },name,{timeout:20000})
-    }
-    await p.keyboard.press('Escape')
-    await p.waitForSelector('.film-track',{state:'detached'})
-    assert(await p.locator('.film-start:focus').count())
-    await p.click('.film-start')
-    await p.emulateMedia({reducedMotion:'reduce'})
-    await p.waitForSelector('.film-track',{state:'detached'})
+    await p.locator('#sentineliq').evaluate(el=>el.scrollIntoView())
+    await p.waitForFunction(()=>document.querySelector('.sheet').style.getPropertyValue('--zoom'))
+    await p.locator('#rail button').click()
+    assert.equal(await p.getAttribute('#rail button','aria-expanded'),'true')
     assert.deepEqual(errors,[])
     const file=path.join(__dirname,process.platform==='linux'?'visual-baseline-linux.json':'visual-baseline.json')
     if(process.argv.includes('--record'))fs.writeFileSync(file,JSON.stringify(snapshot)+'\n')

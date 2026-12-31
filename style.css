@@ -350,3 +350,13 @@ background:var(--ink);color:var(--paper);font-size:22px;line-height:1;box-shadow
  .hero .demo-jump{display:inline-flex}
  .hero .actions{gap:14px;flex-wrap:wrap}
 }
+
+#projects .study-picker{display:none}
+#projects .spot-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+#projects .spot-picker button{font-size:clamp(19px,2.15vw,31px);min-height:48px}
+@media(max-width:900px){
+ #projects .spot-picker{display:none}
+ #projects .study-picker{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--body);margin:10px 0 16px;font-size:15px}
+ #projects .study-picker select{min-height:46px;min-width:145px;max-width:100%;padding:6px 10px;font:600 16px/1.4 system-ui;border:1px solid var(--body);background:transparent;color:var(--ink);border-radius:5px}
+ #projects .study-picker option{background:Canvas;color:CanvasText}
+}

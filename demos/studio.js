@@ -2,6 +2,7 @@
 (() => {
   const stage = document.querySelector('.studio')
   const picker = document.querySelector('.spotlight')
+  const mobilePicker = picker?.querySelector('.study-picker select')
   const el = (tag, label, parent = stage, cls = '') => {
     const node = document.createElement(tag)
     node.className = cls
@@ -79,14 +80,13 @@
     }}
   }
 
-  function meter(parent, label) {
+  function envelopeLabel(parent, label) {
     const row = el('div', '', parent, 'measure')
     el('span', label, row)
     const amount = el('b', '', row)
-    const fill = el('i', '', el('div', '', row, 'rail'))
     return (value, fraction) => {
       amount.textContent = value
-      fill.style.width = Math.max(0, Math.min(100, fraction * 100)) + '%'
+      parent.style.setProperty('--funded', Math.max(0, Math.min(100, fraction * 100)) + '%')
     }
   }
 
@@ -102,10 +102,15 @@
     const settings = el('div', '', desk, 'settings')
     const move = range(settings, 'Price change', -40, 40, -10, 1, update)
     const cash = range(settings, 'Cash reserve', 0, 20000, 5200, 100, update)
-    const bars = el('div', '', stage, 'comparison')
-    const baseline = meter(bars, 'Original value')
-    const exposed = meter(bars, 'Fully invested')
-    const adjusted = meter(bars, 'With reserve')
+    const bars = el('dl', '', stage, 'comparison')
+    function entry(name) {
+      const row = el('div','',bars)
+      el('dt',name,row)
+      return el('dd','',row)
+    }
+    const baseline = entry('Original value')
+    const exposed = entry('Fully invested')
+    const adjusted = entry('With reserve')
     const line = report()
     const row = controls()
     for (const [title, percent] of [['Sell-off −25%',-25],['Flat market',0],['Rally +15%',15]]) {
@@ -121,10 +126,9 @@
       cash.set(usd.format(reserve))
       value.textContent = usd.format(total + delta)
       difference.textContent = (delta > 0 ? '+' : '') + usd.format(delta) + ' vs original'
-      const max = total * 1.4
-      baseline(usd.format(total), total / max)
-      exposed(usd.format(total * (1 + pct / 100)), (1 + pct / 100) / 1.4)
-      adjusted(value.textContent, (total + delta) / max)
+      baseline.textContent = usd.format(total)
+      exposed.textContent = usd.format(total * (1 + pct / 100))
+      adjusted.textContent = value.textContent
       line.textContent = value.textContent + ' · ' + (effect === 0 ? 'Both strategies finish level.' :
         'Holding cash ' + (pct < 0 ? 'avoids ' : 'forgoes ') + usd.format(effect) + (pct < 0 ? ' in losses.' : ' in gains.'))
     }
@@ -141,23 +145,23 @@
       ['Incident', '1 cause', '14:02:04.260', 4260, 0, 'One trace links all three failures. Inspect Payment first, then verify checkout after recovery.']
     ]
     const strip = el('div', '', stage, 'pathway')
-    const buttons = frames.map(([service, duration], i) => {
-      const node = button('', strip, () => select(i))
-      el('span', '0' + (i + 1) + '  /  ' + service, node)
-      el('b', duration, node)
+    strip.setAttribute('role','group')
+    strip.setAttribute('aria-label','Follow the simulated request')
+    const drawings = [
+      'M8 24h17m-6-6 6 6-6 6M28 8h11v32H28M7 12h8M7 36h8',
+      'M11 6h26v36l-7-4-6 4-6-4-7 4zM17 15h14m-14 8h14m-14 8h7',
+      'M6 11h36v26H6zM6 19h36M12 29h9m12 0h3',
+      'M9 34h30l-3-5V19a12 12 0 0 0-24 0v10zM21 40q3 4 6 0M24 4v3'
+    ]
+    const buttons = frames.map(([service,duration], i) => {
+      const node = button('',strip,() => select(i))
+      const graphic = svg('svg',node,{viewBox:'0 0 48 48','aria-hidden':true})
+      svg('path',graphic,{d:drawings[i],fill:'none',stroke:'currentColor','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'})
+      el('span',service,node)
+      el('b',duration,node)
       return node
     })
-    const view = el('div', '', stage, 'waterfall')
-    const stamp = el('div', '', view, 'trace-label')
-    const spans = frames.slice(0,3).map(([service,duration,,offset,length]) => {
-      const row = el('div', '', view, 'span-row')
-      el('span', service, row)
-      const bar = el('i', '', el('div', '', row, 'rail'))
-      bar.style.marginLeft = (100 * offset / 4260) + '%'
-      bar.style.width = (100 * length / 4260) + '%'
-      el('b', duration, row)
-      return row
-    })
+    const stamp = el('div', '', stage, 'trace-label')
     const line = report()
     const row = controls()
     let current = 2
@@ -178,7 +182,7 @@
       }
       current = i
       buttons.forEach((item, index) => item.setAttribute('aria-pressed', String(i === index)))
-      spans.forEach((item, index) => item.classList.toggle('pending', index > i))
+      buttons.forEach((node,index) => node.classList.toggle('passed', index < i))
       stamp.textContent = 'Trace 7F21  /  ' + frames[i][2] + '  /  ' + (i === 3 ? 'Incident linked' : frames[i][0])
       line.textContent = frames[i][5]
       prev.disabled = i === 0
@@ -197,7 +201,7 @@
     const funds = [['Emergency fund',40000,10000,'Apr 2027'],['Home deposit',900000,18750,'Dec 2030']]
     const rows = funds.map(([name,,target,date]) => {
       const card = el('div', '', box)
-      const fill = meter(card, name)
+      const fill = envelopeLabel(card, name)
       el('span', 'Needs ' + money(target) + '/mo by ' + date, card)
       const finish = el('b', '', card, 'finish')
       return {fill,finish}
@@ -232,15 +236,13 @@
   }
 
   function payment() {
-    head('Investigate an $8,900 payment', 'Reconstruct the decision using the default rules. Switch off a signal to test its effect.')
+    head('Investigate a payment', 'Reconstruct the decision using the default rules. Switch off a signal to test its effect.')
     const layout = el('div', '', stage, 'investigate')
-    const dial = el('div','',layout,'dial')
-    const ring = svg('svg', dial, {viewBox:'0 0 230 230','aria-hidden':true})
-    const circle = {cx:115,cy:115,r:103,fill:'none',stroke:'currentColor','stroke-width':12}
-    svg('circle',ring,{...circle,opacity:0.1})
-    const arc = svg('circle',ring,{...circle,pathLength:100,'stroke-dasharray':'100','stroke-linecap':'round'})
-    const score = el('strong','',dial)
-    const verdict = el('span','',dial)
+    const ticket = el('div','',layout,'payment-slip')
+    el('span','Payment · USD',ticket)
+    el('strong','$8,900.00',ticket)
+    const score = el('b','',ticket)
+    const verdict = el('span','',ticket,'stamp')
     const signals = [
       ['High amount','Over 3× the account baseline',35],
       ['Rapid payments','5 prior attempts in 5 minutes',30],
@@ -289,9 +291,8 @@
         node.lastChild.textContent = on ? '+' + signals[i][2] : 'Off'
         if(on) n += signals[i][2]
       })
-      arc.setAttribute('stroke-dashoffset',100-n)
       score.textContent = n
-      dial.classList.toggle('flagged', n >= 80)
+      ticket.classList.toggle('flagged', n >= 80)
       verdict.textContent = n >= 80 ? 'Decline' : n >= 43 ? 'Review' : 'Allow'
       line.textContent = n + ' points · ' + verdict.textContent + (n >= 43 ? ' · Analyst decision pending' : ' · No case opened')
       review.disabled = n < 43
@@ -405,11 +406,16 @@
     else if(app==='portfolioiq') stress()
     else if(app==='artha') allocate()
     if(picker) {
+      mobilePicker.value = app
       for(const node of picker.querySelectorAll('[data-try]')) node.setAttribute('aria-pressed',node.dataset.try===app)
     }
   }
   if(picker) {
-    for(const node of picker.querySelectorAll('[data-try]')) node.onclick=()=>render(node.dataset.try)
+    for(const node of picker.querySelectorAll('[data-try]')) {
+      node.onclick = () => render(node.dataset.try)
+      mobilePicker.add(new Option(node.textContent, node.dataset.try))
+    }
+    mobilePicker.onchange = () => render(mobilePicker.value)
     picker.hidden=false
   }
   render(stage.dataset.app)
