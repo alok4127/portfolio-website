@@ -67,7 +67,7 @@ jobs:
             state=$(gh api "$endpoint/$id" --jq '.status')
             case "$state" in
               succeed) exit 0 ;;
-              queued|pending|in_progress|deployment_in_progress|syncing_files|updating_pages) sleep 5 ;;
+              queued|deployment_queued|pending|in_progress|deployment_in_progress|syncing_files|updating_pages) sleep 5 ;;
               *) echo "::error::Pages deployment returned $state"; exit 1 ;;
             esac
           done
