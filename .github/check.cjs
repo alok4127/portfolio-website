@@ -207,12 +207,53 @@ async function test(){
         await p.locator(selector+(width===390?' .laptop':' .cta')).tap()
         const f=p.frameLocator('iframe')
         const button=name=>f.getByRole('button',{name,exact:typeof name==='string'}).first()
-        if(id==='sentineliq'){await f.locator('.checkout-replay summary').tap();await button(/Next step/).tap();await button(/Payment/).tap();await f.getByText(/times out/).waitFor()}
-        if(id==='fraudguard'){const slip=f.locator('.payment-trace');const before=await slip.innerText();await slip.getByText(/Next/).first().tap();await sleep(300);if(await slip.innerText()===before)throw Error('payment unchanged');await slip.getByText(/Inspect evidence/).first().click();await f.getByText('Transaction detail',{exact:true}).first().waitFor()}
-        if(id==='portfolioiq'){await f.getByLabel('Inspect a holding').selectOption({index:1});await button('6M').tap();await button('Drawdown').tap()}
-        if(id==='artha'){await f.locator('.savings-split summary').click();await f.locator('.savings-split input').press('Home');await f.getByText(/Paused/).first().waitFor()}
-        if(id==='aegis'){await button(/Bank alert/).click();await button('Run check').tap();await f.getByText('High risk',{exact:true}).first().waitFor()}
-
+        if(id==='sentineliq'){
+          const replay=f.locator('.checkout-replay')
+          await replay.waitFor()
+          assert(await replay.evaluate(el=>el.open))
+          await f.getByText('Latest simulated events',{exact:true}).waitFor()
+          await button(/Next step/).tap()
+          await button(/Payment/).tap()
+          await f.getByText(/times out/).waitFor()
+          await replay.getByRole('button',{name:/Incident/}).tap()
+          await replay.getByText(/before confirming a root cause/).waitFor()
+          await f.locator('.chart-options summary').click()
+          await button('Peak P95').click()
+        }
+        if(id==='fraudguard'){
+          const slip=f.locator('.payment-trace')
+          const before=await slip.innerText()
+          await slip.getByText(/Next/).first().tap()
+          await sleep(300)
+          assert.notEqual(await slip.innerText(),before)
+          await slip.getByText(/Previous/).first().tap()
+          await slip.getByText(/Inspect evidence/).first().click()
+          await f.getByText('Transaction detail',{exact:true}).first().waitFor()
+          await f.getByText(/105\.95×/).first().waitFor()
+        }
+        if(id==='portfolioiq'){
+          await f.getByText('Closing prices',{exact:true}).first().waitFor()
+          await f.getByLabel('Inspect a holding').selectOption({index:1})
+          await button('6M').tap()
+          await button('Drawdown').tap()
+          await f.locator('.risk-glossary summary').click()
+          await f.getByText(/Drawdown is the largest/).waitFor()
+        }
+        if(id==='artha'){
+          await f.getByText('Sample monthly plan',{exact:true}).waitFor()
+          await f.locator('.savings-split summary').click()
+          await f.locator('.savings-split input').press('Home')
+          await f.getByText(/Paused/).first().waitFor()
+          await button('Reset split').click()
+          await f.getByText(/June 2048/).first().waitFor()
+        }
+        if(id==='aegis'){
+          await f.getByText(/Standalone checker/).waitFor()
+          await button(/Bank alert/).click()
+          await button(/Next clue/).click()
+          await button('Run check').tap()
+          await f.getByText('High risk',{exact:true}).first().waitFor()
+        }
         const oldFrame=await p.locator('iframe').elementHandle()
         await p.locator('#restart-demo').tap()
         await oldFrame.waitForElementState('hidden')

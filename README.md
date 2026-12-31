@@ -16,11 +16,11 @@ Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` in
 
 | Project | What the recording covers |
 | --- | --- |
-| [SentinelIQ](assets/demos/sentineliq.webm) | A simulated payment latency spike, error chart, incident details and service catalogue. |
+| [SentinelIQ](assets/demos/sentineliq.webm) | Walk through a checkout trace, run a simulated outage, then acknowledge and investigate the incident. |
 | [FraudGuard](assets/demos/fraudguard.webm) | Payment-by-payment review, a simulated transaction, its score and the case queue. |
-| [PortfolioIQ](assets/demos/portfolioiq.webm) | Holding values, six-month returns, drawdown, risk and allocation using historical teaching data. |
+| [PortfolioIQ](assets/demos/portfolioiq.webm) | Holding values, six-month returns, drawdown, risk, allocation and a saved valuation. |
 | [Artha](assets/demos/artha.webm) | Monthly savings, adjusting goal contributions, projected completion dates, budgets and reports. |
-| [Aegis](assets/demos/aegis.webm) | A sample bank alert with highlighted clues, the check result and the safety guide. |
+| [Aegis](assets/demos/aegis.webm) | Inspect clues in a bank alert and a delivery message, then review the results and safety guide. |
 | [Margin live demo](demos/margin/) | Interactive sample notebook, with edits saved locally in the visitor's browser. The full-stack source is available in the notes-management-system repository. |
 | [Student Registration](assets/demos/registration.webm) | Swing form entry and clearing, without a MySQL submission. |
 | [Forma Calculator](demos/forma/) | Interactive browser companion to the Java Swing scientific calculator. |
