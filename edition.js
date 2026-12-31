@@ -5,8 +5,10 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 
 function paint(){
  for(const el of all('.lid img')){
-   el.src=el.dataset[document.documentElement.dataset.theme]
-   el.closest('article').querySelector('[data-shot]').href=el.src
+   const original=el.dataset[document.documentElement.dataset.theme]
+   const preview=original.replace('/demos/','/demo-previews/').replace('.png','.webp')
+   if(el.getAttribute('src')!==preview)el.src=preview
+   el.closest('article').querySelector('[data-shot]').href=original
  }
 }
 q('#theme').addEventListener('click',paint);paint()
@@ -18,7 +20,27 @@ q('#rail button').onclick=e=>{
  e.target.setAttribute('aria-label',expanded?'Collapse project index':'Expand project index')
 }
 // A sticky sheet may already be pinned. Anchor to its original flow position.
+// A tall sheet must finish scrolling before the next one can cover its notes.
+const sizeObserver=new ResizeObserver(entries=>{
+ for(const entry of entries){
+   const s=entry.target
+   s.style.setProperty('--sheet-height',Math.ceil(s.offsetHeight)+'px')
+ }
+ update()
+})
+for(const sheet of sheets){
+ const proof=sheet.querySelector('.proofline')
+ const notes=proof.querySelector('details')
+ notes.addEventListener('toggle',()=>{
+   if(!notes.open)return
+   // Expanded text moves with the document, outside the sticky stack.
+   const box=proof.getBoundingClientRect()
+   if(box.bottom>innerHeight-16 || box.top<80)proof.scrollIntoView({block:'center'})
+ })
+}
+
 for(const s of sheets){
+ sizeObserver.observe(s)
  const anchor=document.createElement('div')
  anchor.className='page-anchor';anchor.style.setProperty('--order',s.style.getPropertyValue('--order'))
  s.before(anchor)
@@ -54,7 +76,7 @@ function draw(){
    if(h<v*.93)s.classList.add('seen')
    if(i===current)jumps[i].setAttribute('aria-current','location')
    else jumps[i].removeAttribute('aria-current')
-   if(reduced.matches)return
+   if(reduced.matches){s.classList.remove('behind');return}
    if(h<v+100&&h>-1000){
      const entry=Math.min(1,Math.max(0,(h/v-.24)/.76))
      const dim=Math.max(0,Math.min(1,(v*.69-points[i+1])/(v*.59)))||0

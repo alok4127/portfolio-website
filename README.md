@@ -4,6 +4,8 @@
 
 Five featured projects open inside the portfolio or in a separate tab. The browser builds in `apps/` use local examples, with no account or backend required. Try a checkout timeout, inspect a payment, compare investments, adjust savings or check a sample bank alert. Reset demo reloads the embedded page. No real transactions or live account services are connected. The older project URLs redirect to these builds. Margin, Forma and student registration remain under More work.
 
+The five inline examples use the demo checkout timings, default payment rules, historical benchmark data, sample savings plan and a bank alert excerpt. The chart in examples.js uses the 237 displayed rows from PortfolioIQ’s Chart data table. It shows historical examples only. The smaller WebP images in assets/demo-previews are derived from the original PNG screenshots, which remain available at full size.
+
 The IICT certificate and Google AI Essentials badge and five course records open on site. Use the arrow keys to move between Google records or open a full-size image.
 
 ## Run locally

@@ -123,6 +123,11 @@ async function test(){
       assert(await about.getByText('Show less').isVisible())
       await about.press('Space')
       assert(await about.getByText('Read more').isVisible())
+      const list = p.locator('.course-list summary')
+      assert(await p.locator('.course-gallery').isHidden())
+      await list.press('Enter')
+      assert.equal(await p.locator('.course-gallery a:visible').count(),5)
+      await list.press('Enter')
       const viewer = p.locator('#credential')
       for(const group of ['iict','google']){
         const links=p.locator('[data-group='+group+']')
@@ -147,6 +152,58 @@ async function test(){
         await p.waitForFunction(id=>document.querySelector('#rail [aria-current]')?.hash==='#'+id,id)
         const selector='#'+id
         console.log('Exercising',id,width)
+        const sample=p.locator(selector+' .example')
+        const reading=sample.locator('output')
+        if (id==='sentineliq') {
+          await sample.getByText('Payment',{exact:true}).tap()
+          assert.match(await reading.innerText(),/4,200 ms/)
+          await sample.getByText('Incident',{exact:true}).press('Enter')
+          assert.match(await reading.innerText(),/trace points back to Payment/)
+        }
+        if (id==='fraudguard') {
+          const amount=sample.getByText('Amount',{exact:true})
+          assert.match(await reading.innerText(),/92 .*Decline/)
+          await amount.tap()
+          assert.match(await reading.innerText(),/57 .*Review/)
+          await sample.getByText('Frequency',{exact:true}).press('Space')
+          assert.match(await reading.innerText(),/27 .*Allow/)
+          await sample.getByText('Frequency',{exact:true}).tap()
+          await amount.tap()
+          assert.match(await reading.innerText(),/92 .*Decline/)
+        }
+        if (id==='portfolioiq') {
+          const slider=sample.locator('input')
+          await slider.press('Home')
+          assert.match(await reading.innerText(),/2 Jan[\s\S]*0\.00%/)
+          await slider.press('End')
+          assert.match(await reading.innerText(),/30 Nov[\s\S]*40\.43%[\s\S]*40\.89%/)
+        }
+        if (id==='artha') {
+          assert.match(await reading.innerText(),/Apr 2027/)
+          assert.match(await reading.innerText(),/Jun 2048/)
+          await sample.locator('input').press('Home')
+          assert.match(await reading.innerText(),/Paused/)
+          await sample.locator('input').press('End')
+          assert.match(await reading.innerText(),/13,500/)
+          await sample.locator('input').evaluate(el=>{ el.value=el.defaultValue; el.dispatchEvent(new Event('input')) })
+          assert.match(await reading.innerText(),/Apr 2027/)
+        }
+        if (id==='aegis') {
+          await sample.getByText('OTP',{exact:true}).tap()
+          assert.match(await reading.innerText(),/one-time password/)
+        }
+        const image=p.locator(selector+' .lid img')
+        await image.evaluate(img=>img.decode())
+        assert.match(await image.getAttribute('src'),/demo-previews\/.+\.webp$/)
+        assert.match(await p.locator(selector+' [data-shot]').getAttribute('href'),/\.png$/)
+        const notesToggle=p.locator(selector+' .proofline summary')
+        await notesToggle.press('Enter')
+        await p.locator(selector+' .proofline h4').waitFor()
+        await notesToggle.press('Enter')
+        await p.locator(selector+' .proofline h4').waitFor({state:'hidden'})
+        await p.locator('.page-anchor').nth(['sentineliq','fraudguard','portfolioiq','artha','aegis'].indexOf(id)).evaluate(el=>el.scrollIntoView({behavior:'instant'}))
+
+
         await p.locator(selector+(width===390?' .laptop':' .cta')).tap()
         const f=p.frameLocator('iframe')
         const button=name=>f.getByRole('button',{name,exact:typeof name==='string'}).first()
@@ -170,6 +227,19 @@ async function test(){
         assert(await p.locator('#media video').evaluate(v=>v.videoWidth>0 && v.muted && v.duration>0))
         await p.keyboard.press('Escape')
         await p.locator('#media video').waitFor({state:'detached'})
+      }
+    }
+    const notes = p.locator('.sheet .proofline')
+    assert.equal(await notes.count(),5)
+    for (const [width,height] of [[1280,720],[1440,800],[1536,800],[1600,820]]) {
+      await p.setViewportSize({width,height})
+      for (const [i,line] of (await notes.all()).entries()) {
+        await p.locator('.page-anchor').nth(i).evaluate(el=>el.scrollIntoView({behavior:'instant'}))
+        await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+        assert(await line.locator('summary').evaluate(el=>{
+          const box=el.getBoundingClientRect()
+          return box.bottom<=innerHeight && el.contains(document.elementFromPoint(box.left+5,box.top+box.height/2))
+        }), 'Hidden engineering notes for project '+(i+1)+' at '+width)
       }
     }
     await p.setViewportSize({width:1440,height:960})

@@ -229,3 +229,114 @@ body:has(dialog[open]){overflow:hidden}
   .credentials a span:last-child {max-width:11ch;text-align:right}
   #credential img {height:min(62dvh,78vw)}
 }
+
+/* Let each page reach its last line, including on short laptop screens. */
+.sheet { --pin:calc(var(--bar) + 10px + 8px * var(--order)) }
+@media(min-width:901px) {
+  .sheet {
+    top:min(var(--pin),calc(100dvh - var(--sheet-height,100dvh) - 28px));
+    margin-bottom:clamp(84px,14vh,168px)
+  }
+  .sheet:has(details[open]) {top:auto}
+  .sheet:last-child {margin-bottom:0}
+  .spread {padding-block:clamp(18px,2.8vh,34px)}
+  .stage {width:min(100%,78vh);justify-self:center}
+  .sheet .guide {margin:12px 0 9px}
+  .sheet .launch {margin:18px 0 8px}
+  .sheet .proofline {padding-top:8px}
+  .sheet .proofline summary {padding:9px 0}
+  .sheet .proofline details[open] {grid-column:1/-1}
+}
+.stage figcaption[hidden] {display:none}
+.sheet .proofline p {max-width:84ch}
+.sheet .proofline details[open] p {margin:12px 0}
+.sheet .proofline h4 {margin:8px 0}
+.course-list {margin:0;border:0}
+.course-list summary {padding:0 0 12px;color:var(--red);min-height:44px}
+.course-list summary:after {margin-left:12px}
+.example {
+  font:500 14px/1.45 DM,sans-serif;
+  margin-top:18px;
+  border-top:1px solid var(--rule);
+  padding-top:12px;
+  font-variant-numeric:tabular-nums;
+}
+.example p {margin:0 0 6px;color:var(--body);font-weight:650;font-size:14px}
+.example button,.example input {touch-action:manipulation}
+.example button {font-size:14px;min-height:38px}
+.example button[aria-pressed=true] {color:var(--red);font-weight:700}
+.example output {display:block;margin-top:6px;color:var(--body)}
+.example :is(.steps,.signals) {display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px}
+.steps button {position:relative;border-bottom:2px solid var(--rule)}
+.steps button[aria-pressed=true] {border-color:currentColor}
+.steps button:not(:last-child):after {
+  content:"›";position:absolute;right:-11px;color:var(--muted);font-weight:400
+}
+.steps+output,.message+output {min-height:2.9em}
+.signals button {text-decoration:line-through;color:var(--muted)}
+.signals button[aria-pressed=true] {text-decoration:none}
+.track {background:var(--rule);height:5px;position:relative;margin-top:3px}
+.track i {display:block;height:100%;background:var(--red);transition:width .32s var(--ease)}
+.track:before,.track:after {content:"";position:absolute;inset:0 auto 0 43%;width:2px;background:var(--paper)}
+.track:after {left:80%}
+.example input[type=range] {
+  cursor:ew-resize;accent-color:var(--red);display:block;height:32px;
+  background:transparent;padding:0;border:none;margin:0
+}
+.example .divide {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0}
+.divide span:last-child {text-align:right}
+.plot {position:relative;padding:0 8px}
+.plot svg {display:block;width:100%;height:50px;stroke:var(--red);fill:none;overflow:visible}
+.plot path {stroke-width:2;vector-effect:non-scaling-stroke}
+.plot path+path {stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3}
+.plot line {stroke:var(--muted);stroke-width:1}
+.plot input[type=range] {width:calc(100% + 16px);margin:0 -8px}
+.message {font:italic 500 18px/1.6 News,serif}
+.message button {font:inherit;min-height:32px;text-decoration:underline dotted;text-underline-offset:4px}
+.message button[aria-pressed=true] {text-decoration-style:solid}
+@media(max-width:1100px) {
+  .example :is(.signals,.steps) {column-gap:13px}
+  .example,.example button {font-size:13px}
+  .message button {font-size:17px}
+}
+@media(max-width:900px) {
+  .sheet:has(details[open]) {top:auto}
+  .sheet .spread {padding-block:20px}
+  .example {margin-top:14px}
+  .example button {min-height:42px}
+  .message button {min-height:32px}
+  .example .divide {font-size:13px}
+  .sheet .proofline summary {min-height:44px}
+}
+@media(max-width:365px) {
+  .signals button,.steps button {flex-basis:44%;text-align:left}
+  .steps button:not(:last-child):after {display:none}
+  .example .divide {font-size:12px}
+}
+@media(min-width:901px) and (max-height:740px){
+  .sheet {padding-bottom:10px}
+  .sheet .spread {padding-block:10px}
+  .sheet .guide {margin:6px 0;font-size:16px}
+  .sheet .example {margin-top:10px;padding-top:8px}
+  .sheet .launch {margin:10px 0 5px}
+  .sheet .proofline {font-size:14px}
+  .sheet .proofline summary {padding:5px 0}
+  .sheet-head {padding-block:4px}
+}
+@media(min-width:901px) and (max-width:1100px){
+  .sheet .spread {grid-template-columns:42% 55%;gap:3%}
+}
+.sheet .proofline {scroll-margin-top:calc(var(--bar) + 58px)}
+.example :is(button,input):focus-visible {outline-offset:2px}
+#projects .example .plot input {touch-action:pan-y}
+@media (max-width:365px){
+  .example .steps button,.example .signals button {flex:1 0 42%}
+}
+
+#portfolioiq .example output {display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center}
+#portfolioiq .example output span {white-space:nowrap}
+#portfolioiq .example output span:before {
+  content:"";display:inline-block;vertical-align:middle;margin-right:4px;
+  width:14px;border-top:2px solid var(--red)
+}
+#portfolioiq .example output span+span:before {border-top:2px dashed var(--ink)}
