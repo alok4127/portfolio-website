@@ -38,6 +38,9 @@ async function test(){
     p.setDefaultTimeout(12000)
     let status=503, requests=0
     const errors=[]
+    p.context().on('request',req=>{
+      if(new URL(req.url()).pathname==='/api/session')errors.push('Static demo attempted an account session lookup')
+    })
     p.on('pageerror',e=>errors.push(e.message))
     p.on('console',m=>{if(/violates|content security policy/i.test(m.text()))errors.push(m.text())})
     await p.route('**/*',r=>{
@@ -240,6 +243,7 @@ async function test(){
           await f.getByText(/Drawdown is the largest/).waitFor()
         }
         if(id==='artha'){
+          await f.locator('html[data-standalone="true"]').waitFor({state:'attached'})
           await f.getByText('Sample monthly plan',{exact:true}).waitFor()
           await f.locator('.savings-split summary').click()
           await f.locator('.savings-split input').press('Home')
