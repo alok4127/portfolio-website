@@ -37,3 +37,9 @@ The browser recordings use local app builds. The Swing clips capture the running
 ## Local portfolio checks
 
 Install Playwright Core 1.66.1 in a separate tooling directory and expose its node_modules via NODE_PATH. With Chrome installed, run `node .github/check.cjs`. The fixture binds only to loopback, applies the page headers from vercel.json, plays the five app videos and intercepts both contact submissions. Four low-resolution colour samples catch large changes to the first viewport. Use `--record` only after reviewing intentional design changes. Verify hosting headers and Formspree delivery separately on deployment.
+
+### Rebuilding the five embedded apps
+
+Use Node 24 and sibling checkouts named `Aegis`, `Artha - Give your money purpose`, `Sentinel IQ`, `Fraudguard` and `PortfolioIQ`. Run the documented standalone builds in Aegis and Artha first. Run `npm ci --prefix frontend` in each of the three dashboard repositories. From this repository run `node .github/rebuild-demos.cjs` (optionally pass the parent directory of the five checkouts).
+
+The script copies the standalone builds, builds the dashboards with their own Vite installations and attaches browser-only adapters. Start from a clean checkout with the tracked `apps/` files present. They hold the synthetic JSON samples reused for offline runs. PortfolioIQ also uses its checked-in price fixtures. Never substitute a capture from a personal account. Run the browser checks in `.github/check.cjs` before publishing and review the generated diffs. The demos simulate data changes within the page, so resetting the demo discards those edits.

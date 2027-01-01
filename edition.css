@@ -67,7 +67,7 @@ h2,h3{font-family:DM;letter-spacing:-.064em;font-weight:770}
 .sheet h3{font-size:clamp(38px,4.5vw,77px);margin:0;line-height:1.07}
 .sheet .guide{margin:18px 0 14px;max-width:37ch;font-size:clamp(16px,1.4vw,22px);line-height:1.45;letter-spacing:-.015em}
 .sheet .tools{font-size:14px;color:var(--muted);margin:0;max-width:39ch}
-.launch,.minor{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
+.launch,.minor{display:flex;align-items:center;gap:var(--control-gap) 18px;flex-wrap:wrap}
 .launch{margin:26px 0 15px}
 .launch a{font-weight:600;font-size:14px}
 .launch .cta{padding:12px 17px}
@@ -82,7 +82,7 @@ h2,h3{font-family:DM;letter-spacing:-.064em;font-weight:770}
 .base{background:linear-gradient(#efebe8,#92918f 38%,#696560 75%,#292926);width:111%;height:0;padding-bottom:2.3%;margin-left:-5.5%;border-radius:1px 1px 4% 4% / 1px 1px 88% 88%;box-shadow:0 11px 13px #0003;position:relative}
 .base:before{content:"";width:15%;height:42%;border-radius:0 0 12px 12px;background:#58575680;position:absolute;top:0;left:42.5%}
 .stage figcaption{padding-top:21px;display:flex;gap:8px;justify-content:space-between;color:var(--muted)}
-.proofline{border-top:1px solid var(--rule);padding-top:16px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:12px 32px;font-size:15px}
+.proofline{border-top:1px solid var(--rule);padding-top:16px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:var(--control-gap) 32px;font-size:15px}
 .proofline p,.proofline details{margin:0;padding:0;border:0}
 .proofline details[open]{grid-column:1/-1}
 .proofline summary{font-size:15px;min-height:32px}.proofline details p{margin-block:14px}
@@ -114,7 +114,7 @@ body:has(dialog[open]){overflow:hidden}
 .poster{grid-template-columns:1fr clamp(265px,calc(93vh - 13vw - 238px),min(37%,540px)) 1fr}
 }
 @media(max-width:1100px){
- .mast{gap:19px}.app-head{gap:12px}
+ .mast{gap:19px}.app-head{gap:var(--control-gap)}
  .spread{grid-template-columns:39% 57%}.launch{gap:8px 12px}.launch a{font-size:13px}
  #rail{left:2px}#rail a,#rail b,#rail button{min-width:36px}#rail b{width:36px}
  .bio p{font-size:16px}.stage figcaption{font-size:12px}
@@ -140,7 +140,7 @@ body:has(dialog[open]){overflow:hidden}
  .descriptor small{font-size:10px}.descriptor .cta{font-size:13px;padding:9px 12px}
  #home .descriptor p{font-size:clamp(21px,5.4vw,38px);margin:12px 0 18px}
  .bio p{margin:7px 0;font-size:14px}.bio .inklink{min-height:32px;font-size:13px}
- #about summary{gap:12px;padding:14px 0}#about summary strong{font-size:20px}
+ #about summary{gap:var(--control-gap);padding:14px 0}#about summary strong{font-size:20px}
  #about summary span{font-size:12px;max-width:24ch}
  .story{grid-template-columns:1fr}.story p{font-size:16px}
  .project-title h2{font-size:15vw}.project-title>span{font-size:11px}
@@ -202,7 +202,7 @@ body:has(dialog[open]){overflow:hidden}
 #about summary {padding:24px 0;cursor:pointer}
 #about summary strong {font-size:clamp(28px,2.5vw,42px)}
 #about summary > span {font-size:clamp(16px,1.25vw,20px)}
-#about .read-about {display:flex;align-items:center;gap:12px;border:1px solid var(--red);border-radius:5px;padding:0 16px;min-height:46px;color:var(--red)}
+#about .read-about {display:flex;align-items:center;gap:var(--control-gap);border:1px solid var(--red);border-radius:5px;padding:0 16px;min-height:46px;color:var(--red)}
 #about .read-about span {color:inherit;font-size:16px;font-weight:600}
 #about summary i {padding:0;font-size:23px}
 #about summary:hover .read-about {background:var(--surface)}

@@ -1,6 +1,7 @@
 *{box-sizing:border-box}
 :root{
   color-scheme:dark;
+  --control-gap:12px;--field-inset:11px;--field-radius:3px;
   --paper:#121211;--intro-tint:#46140f;--ink:#f6f2e9;--body:#c8c5bf;--muted:#aca8a0;--rule:#3b3935;
   --red:#f46552;--button:#b83427;--surface:#1b1a18;--hover:#d24835;
   --serif:Georgia,'Times New Roman',serif;
@@ -115,7 +116,7 @@ dt{align-self:baseline;color:var(--muted)}
 form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 label{font-size:14px;color:var(--muted)}
 label:nth-child(n+3),form p{grid-column:1/-1}
-input,textarea{width:100%;padding:11px;margin-top:5px;border:1px solid var(--rule);border-radius:3px;background:var(--surface);color:var(--ink);font:inherit;line-height:1.5}
+input,textarea{width:100%;padding:var(--field-inset);margin-top:5px;border:1px solid var(--rule);border-radius:var(--field-radius);background:var(--surface);color:var(--ink);font:inherit;line-height:1.5}
 textarea{resize:vertical}
 form button{justify-self:start}
 footer{padding:30px 0;color:var(--muted)}

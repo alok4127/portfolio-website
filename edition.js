@@ -97,20 +97,38 @@ for(const el of all('.app')){
   if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return
   e.preventDefault()
   const name=el.closest('article').querySelector('h3').textContent
-  const f=document.createElement('iframe')
-  f.title=name+' interactive preview';f.src=el.href
+  function openPreview(){
+    const frame=document.createElement('iframe')
+    frame.title=name+' interactive preview'
+    frame.addEventListener('load',()=>{
+      const doc=frame.contentDocument
+      if(!doc)return
+      // Escape events inside embedded apps do not reach the portfolio dialog.
+      let eligible
+      doc.addEventListener('keydown',event=>{
+        if(event.key!=='Escape'||event.isComposing||event.defaultPrevented)return
+        const nested=doc.querySelectorAll('dialog[open],[role="dialog"],[role="alertdialog"],[role="menu"],[aria-expanded="true"][aria-haspopup]')
+        if(Array.from(nested).some(el=>el.getClientRects().length))return
+        if(event.target.closest('select,[role="combobox"],input[type="search"]'))return
+        eligible=event
+      },true)
+      doc.defaultView.addEventListener('keydown',event=>{
+        if(event===eligible&&!event.defaultPrevented&&app.open&&frame.isConnected)app.close()
+      })
+    })
+    frame.src=el.href
+    app.querySelector('.viewport').replaceChildren(frame)
+  }
   app.querySelector('strong').textContent=name
   app.querySelector('a').href=el.href
   app.querySelector('.app-head span').textContent=({sentineliq:'Try Simulator → Run scenario',fraudguard:'Try Simulator → Combined risk',portfolioiq:'Try Holdings → Edit',aegis:'Try a bank alert example',artha:'Try a different savings split'})[id]+' · Sample data'
   const reset=app.querySelector('#restart-demo')
   reset.onclick=()=>{
-    const next=f.cloneNode(false)
-    next.src=el.href
-    app.querySelector('.viewport').replaceChildren(next)
+    openPreview()
     reset.textContent='Reset ✓'
     setTimeout(()=>reset.textContent='Reset demo',1200)
   }
-  app.querySelector('.viewport').replaceChildren(f)
+  openPreview()
   app.showModal()
   app.querySelector('[aria-label="Close app"]').focus()
  }
