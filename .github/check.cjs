@@ -208,6 +208,14 @@ async function test(){
 
 
         await p.locator(selector+(width===390?' .laptop':' .cta')).tap()
+        const copy=p.locator('#copy-demo')
+        await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+          writeText:async url=>{window.demoLink=url}
+        }}))
+        await copy.tap()
+        await p.getByText('Link copied',{exact:true}).waitFor()
+        assert.equal(await p.evaluate(()=>window.demoLink),await p.locator('#app-modal a').evaluate(a=>a.href))
+        await p.evaluate(()=>delete navigator.clipboard)
         const f=p.frameLocator('iframe')
         const button=name=>f.getByRole('button',{name,exact:typeof name==='string'}).first()
         if(id==='sentineliq'){
@@ -216,6 +224,9 @@ async function test(){
           assert(await replay.evaluate(el=>el.open))
           await f.getByText('Latest simulated events',{exact:true}).waitFor()
           await button(/Next step/).tap()
+          await button(/Previous step/).tap()
+          await replay.getByText(/1 of 4/).waitFor()
+          assert(await button(/Previous step/).isDisabled())
           await button(/Payment/).tap()
           await f.getByText(/times out/).waitFor()
           await replay.getByRole('button',{name:/Incident/}).tap()
@@ -225,10 +236,14 @@ async function test(){
         }
         if(id==='fraudguard'){
           const slip=f.locator('.payment-trace')
+          await button('Compare risk scores').tap()
           const before=await slip.innerText()
           await slip.getByText(/Next/).first().tap()
           await sleep(300)
           assert.notEqual(await slip.innerText(),before)
+          await slip.getByText(/scored/).waitFor()
+          await button('Clear comparison').tap()
+          assert.equal(await slip.locator('.trace-compare span').innerText(),'')
           await slip.getByText(/Previous/).first().tap()
           await slip.getByText(/Inspect evidence/).first().click()
           await f.getByText('Transaction detail',{exact:true}).first().waitFor()
@@ -236,7 +251,13 @@ async function test(){
         }
         if(id==='portfolioiq'){
           await f.getByText('Closing prices',{exact:true}).first().waitFor()
-          await f.getByLabel('Inspect a holding').selectOption({index:1})
+          const holding=f.getByLabel('Inspect a holding')
+          await holding.selectOption({index:1})
+          const second=await holding.inputValue()
+          await button('Previous holding').tap()
+          assert.notEqual(await holding.inputValue(),second)
+          await button('Next holding').tap()
+          assert.equal(await holding.inputValue(),second)
           await button('6M').tap()
           await button('Drawdown').tap()
           await f.locator('.risk-glossary summary').click()
@@ -248,6 +269,10 @@ async function test(){
           await f.locator('.savings-split summary').click()
           await f.locator('.savings-split input').press('Home')
           await f.getByText(/Paused/).first().waitFor()
+          await button('Split equally').click()
+          const amounts=await f.locator('.envelopes .envelope b').allTextContents()
+          assert.equal(amounts.length,2)
+          assert.equal(amounts[0],amounts[1])
           await button('Reset split').click()
           await f.getByText(/June 2048/).first().waitFor()
         }
@@ -255,6 +280,9 @@ async function test(){
           await f.getByText(/Standalone checker/).waitFor()
           await button(/Bank alert/).click()
           await button(/Next clue/).click()
+          await button(/Previous clue/).tap()
+          await f.locator('.clue-step').getByText(/Clue 1 of/).waitFor()
+          assert(await button(/Previous clue/).isDisabled())
           await button('Run check').tap()
           await f.getByText('High risk',{exact:true}).first().waitFor()
         }
@@ -388,6 +416,14 @@ async function test(){
     for(const id of ['sentineliq','fraudguard','portfolioiq','artha','aegis']){
       await demo.goto(base+'/demos/'+id+'/')
       await demo.waitForURL(base+'/apps/'+id+'.html')
+      if (['sentineliq','fraudguard','portfolioiq'].includes(id)) {
+        const property=key=>demo.locator('meta[property="og:'+key+'"]').getAttribute('content')
+        const origin='https://alokramtekeportfolio.vercel.app'
+        assert.equal(await property('url'),origin+'/apps/'+id+'.html')
+        assert.equal(await property('image'),origin+'/assets/demos/'+id+'-light.png')
+        assert.match(await property('title'),/Interactive demo/)
+        assert.ok((await property('description')).length>30)
+      }
       await demo.locator('main').first().waitFor()
     }
     await demo.close()

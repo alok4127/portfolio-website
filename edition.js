@@ -91,6 +91,32 @@ function update(){if(!scheduled){scheduled=true;requestAnimationFrame(draw)}}
 for(const e of ['scroll','resize'])addEventListener(e,update,{passive:true})
 reduced.onchange=()=>{sheets.forEach(s=>s.style.removeProperty('transform'));update()}
 new ResizeObserver(update).observe(q('main'));draw()
+const copyDemo=app.querySelector('#copy-demo')
+const demoURL=app.querySelector('#demo-url')
+let copyTimer, resetTimer
+function resetCopy(){
+ clearTimeout(copyTimer)
+ copyDemo.textContent='Copy demo link'
+ demoURL.hidden=true
+}
+copyDemo.onclick=async()=>{
+ const frame=app.querySelector('iframe')
+ if(!frame)return
+ resetCopy()
+ const url=app.querySelector('a').href
+ try {
+  await navigator.clipboard.writeText(url)
+  if(!frame.isConnected)return
+  copyDemo.textContent='Link copied'
+  copyTimer=setTimeout(resetCopy,2000)
+ }catch{
+  if(!frame.isConnected)return
+  demoURL.value=url
+  demoURL.hidden=false
+  demoURL.focus()
+  demoURL.select()
+ }
+}
 for(const el of all('.app')){
  const id=el.dataset.id
  el.onclick=e=>{
@@ -98,6 +124,9 @@ for(const el of all('.app')){
   e.preventDefault()
   const name=el.closest('article').querySelector('h3').textContent
   function openPreview(){
+    resetCopy()
+    clearTimeout(resetTimer)
+    reset.textContent='Reset demo'
     const frame=document.createElement('iframe')
     frame.title=name+' interactive preview'
     frame.addEventListener('load',()=>{
@@ -126,7 +155,7 @@ for(const el of all('.app')){
   reset.onclick=()=>{
     openPreview()
     reset.textContent='Reset ✓'
-    setTimeout(()=>reset.textContent='Reset demo',1200)
+    resetTimer=setTimeout(()=>reset.textContent='Reset demo',1200)
   }
   openPreview()
   app.showModal()

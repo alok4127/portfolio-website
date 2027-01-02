@@ -61,7 +61,21 @@ if(id==='pi'){
 }
 const lab={si:incidentLab,pi:investmentLab,fg:paymentLab}[id]
 const prefix='('+browser.toString()+')('+lab.toString()+','+JSON.stringify(records)+','+JSON.stringify(prices)+');\n'
-const contents='<!doctype html><html lang="en" data-portfolio-demo><meta charset="utf-8"><title>'+name+' · Interactive demo</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><body><div id="root"></div><script src="'+name.toLowerCase()+'.js"></script></body></html>'
+const summary={
+ si:'Trace a simulated checkout failure from the gateway to the payment timeout and inspect the incident.',
+ fg:'Compare risk scores for synthetic payments and inspect the rules behind a decision.',
+ pi:'Compare sample investments with a benchmark, inspect holdings and explore drawdown.'
+}[id]
+const origin='https://alokramtekeportfolio.vercel.app'
+const slug=name.toLowerCase()
+const preview=`<meta property="og:type" content="website">
+<meta property="og:title" content="${name} · Interactive demo">
+<meta property="og:description" content="${summary}">
+<meta property="og:image" content="${origin}/assets/demos/${slug}-light.png">
+<meta property="og:image:alt" content="${name} dashboard with sample data">
+<meta property="og:url" content="${origin}/apps/${slug}.html">
+<meta name="description" content="${summary}">`
+const contents='<!doctype html><html lang="en" data-portfolio-demo><meta charset="utf-8"><title>'+name+' · Interactive demo</title>'+preview+'<meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><body><div id="root"></div><script src="'+name.toLowerCase()+'.js"></script></body></html>'
 fs.writeFileSync(path.join(dest,name.toLowerCase()+'.html'),contents)
 fs.writeFileSync(path.join(dest,name.toLowerCase()+'.js'),prefix+js)
 }
